@@ -132,7 +132,6 @@ kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; b
 .th .lbl-t { overflow: hidden; text-overflow: ellipsis; }
 .th.col-search { cursor: text; transition: background .15s, color .15s; }
 .th.col-search:hover { background: var(--bg-hover); color: var(--primary); }
-.th .cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #fff; font: 500 11px/18px var(--font); text-align: center; margin-left: 4px; flex: none; }
 .sort-btn { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; flex: none; cursor: pointer; }
 .sort-btn:hover { background: rgba(53,62,108,.06); }
 .th.editing { position: relative; height: 56px; min-height: 56px; background: var(--bg-container); color: var(--secondary); cursor: text; }
@@ -311,10 +310,7 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
   <div class="proto-menu" id="protoMenu" hidden>
     <div class="cap">Сценарии</div>
     <button data-sc="onboarding">Показать онбординг заново</button>
-    <button data-sc="multi">Мультипоиск: телефон + № заказа</button>
     <button data-sc="empty">Ничего не найдено</button>
-    <button data-sc="period">Заказ за другой период</button>
-    <button data-sc="invalid">Невалидные значения и дубль</button>
     <button data-sc="limit">Лимит 20 значений</button>
     <button data-sc="reset">Сбросить всё</button>
     <div class="cap">Загрузка</div>
@@ -380,8 +376,8 @@ const CRIT = {
               norm:v=>v.trim().toLowerCase(), valid:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || "Неверный формат почты, пример: name@mail.ru",
               match:(o,v)=>o.email.toLowerCase()===v, hl:"email", extra:"email", extraLabel:"Почта" },
   phone:    { menu:"Номеру телефона", label:"Номеру телефона", noun:"Номер телефона", ph:"+7 (___) ___-__-__", spaceSplit:false,
-              norm:normPhone, valid:v=>/^\+7\d{10}$/.test(v) || "Неверный номер телефона, нужно 11 цифр: +7 999 123-45-67",
-              match:(o,v)=>o.phone===v, hl:"phone", extra:"phone", extraLabel:"Телефон" },
+              norm:normPhone, valid:v=>true,
+              match:(o,v)=>{ const d = v.replace(/\D/g,""); return !!d && (o.phone === v || o.phone.replace(/\D/g,"").includes(d)); }, hl:"phone", extra:"phone", extraLabel:"Телефон" },
 };
 const CRIT_ORDER = ["order","contract","client","desc","email","phone"];
 const LIMIT = 20;
@@ -456,10 +452,6 @@ function results(){
   const list = ORDERS.filter(o => passFilters(o) && passSearch(o));
   if (!k) return list;
   return list.sort((a,b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * d);
-}
-function hiddenByFilters(){
-  if (!validChips().length) return 0;
-  return ORDERS.filter(o => passSearch(o) && !passFilters(o)).length;
 }
 function filtersActive(){ return S.f.period !== "today" || S.f.status.size || S.f.sector.size || S.f.pay.size || S.f.regular !== "all"; }
 
@@ -588,12 +580,8 @@ function extraMatch(o){
 }
 function emptyHTML(){
   const searching = validChips().length > 0;
-  const hidden = hiddenByFilters();
   let title = "Ничего не найдено", text, acts = "";
-  if (searching && hidden) {
-    text = `Проверьте введенные данные. Ещё ${hidden} ${plural(hidden,"заказ","заказа","заказов")} подходит, но скрыто фильтрами`;
-    acts = `<button class="link" data-act="widen">Показать за всё время без фильтров</button>`;
-  } else if (searching) {
+  if (searching) {
     text = "Проверьте введенные данные";
     acts = `<button class="link" data-act="clear-search">Очистить поиск</button>`;
   } else {
@@ -622,7 +610,7 @@ function renderResults(){
         <input id="colq" type="text" autocomplete="off" spellcheck="false" maxlength="200" enterkeyhint="search" aria-label="Поиск по столбцу «${esc(c.noun)}»${S.col.err ? ". " + esc(S.col.err) : ""}" ${S.col.err ? 'aria-invalid="true"' : ""}
           inputmode="${crit === "phone" ? "tel" : crit === "order" ? "numeric" : crit === "email" ? "email" : "text"}" value="${esc(S.col.text)}">${sortEl}</div>`;
     }
-    return `<div class="th col-search ${sorted ? "sorted" : ""}" data-col="${crit}" role="columnheader" tabindex="0" aria-sort="${sortKey ? ariaSort(sortKey) : "none"}" title="Нажмите, чтобы искать по столбцу"><span class="lbl-t">${label}</span>${n ? `<span class="cnt" aria-label="${n} в поиске">${n}</span>` : ""}${sortEl}</div>`;
+    return `<div class="th col-search ${sorted ? "sorted" : ""}" data-col="${crit}" role="columnheader" tabindex="0" aria-sort="${sortKey ? ariaSort(sortKey) : "none"}" title="Нажмите, чтобы искать по столбцу"><span class="lbl-t">${label}</span>${sortEl}</div>`;
   };
   const sth = (key, label) => `<div class="th sortable ${S.sort.key === key ? "sorted" : ""}" data-sort="${key}" role="columnheader" tabindex="0" aria-sort="${ariaSort(key)}"><span class="lbl-t">${label}</span><img class="ico16 sort" src="assets/sort.svg" alt=""></div>`;
   const pth = (label, cls = "") => `<div class="th ${cls}" role="columnheader"><span class="lbl-t">${label}</span></div>`;
@@ -828,7 +816,6 @@ document.addEventListener("click", e => {
     if (a === "more") { S.mobShown += 20; return renderResults(); }
     if (a === "clear-search") return clearOrClose();
     if (a === "reset-filters") { S.f = { period:"today", status:new Set(), sector:new Set(), regular:"all", pay:new Set() }; render(); return runSearch(); }
-    if (a === "widen") { S.f = { period:"all", status:new Set(), sector:new Set(), regular:"all", pay:new Set() }; render(); return runSearch(); }
   }
   if (t.closest("#field") && !t.closest("button")) focusInput();
   if (S.selectedChip >= 0 && !t.closest("#field")) { S.selectedChip = -1; renderTop(); }
@@ -955,13 +942,9 @@ function scenario(k){
   resetAll();
   if (k === "onboarding") { S.onboarded = false; store.set("orders-search-onboarded","0"); }
   else S.onboarded = true, store.set("orders-search-onboarded","1");
-  if (k === "multi") { S.open = true; S.crit = "phone"; S.chips = [chip("phone","+79992482323"), chip("order","10196074")]; }
   if (k === "empty") { S.open = true; S.chips = [chip("order","10196099")]; }
-  if (k === "period") { S.open = true; S.crit = "email"; const o = ORDERS.find(x => x.date !== "20.12.2023"); S.chips = [chip("email", o.email)]; }
-  if (k === "invalid") { S.open = true; S.crit = "email"; S.chips = [chip("email","a.lukonina@mail.ru"), chip("email","petrov.ivan@yandex"), chip("phone","8 999 248")]; S.hint = null; }
   if (k === "limit") { S.open = true; S.chips = ORDERS.slice(0, 20).map(o => chip("order", o.id.slice(0, 18))); }
   render(); runSearch();
-  if (k === "invalid") setTimeout(() => { S.text = ""; addValues(["a.lukonina@mail.ru"]); }, 50);
   if (S.open) focusInput();
 }
 function updateBp(){

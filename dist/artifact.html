@@ -321,7 +321,7 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
     <div class="cap">Сценарии</div>
     <button data-sc="onboarding">Показать онбординг заново</button>
     <button data-sc="empty">Ничего не найдено</button>
-    <button data-sc="limit">Лимит 20 значений</button>
+    <button data-sc="limit">Лимит 4 значения</button>
     <button data-sc="reset">Сбросить всё</button>
     <div class="cap">Загрузка</div>
     <button data-sc="delay" id="delayBtn">Скелетон при поиске: вкл</button>
@@ -390,7 +390,7 @@ const CRIT = {
               match:(o,v)=>{ const d = v.replace(/\D/g,""); return !!d && (o.phone === v || o.phone.replace(/\D/g,"").includes(d)); }, hl:"phone", extra:"phone", extraLabel:"Телефон" },
 };
 const CRIT_ORDER = ["order","contract","client","desc","email","phone"];
-const LIMIT = 20;
+const LIMIT = 4;
 function normPhone(v){
   let d = v.replace(/\D/g,"");
   if (d.length === 11 && (d[0] === "8" || d[0] === "7")) d = "7" + d.slice(1);
@@ -480,7 +480,7 @@ function addValues(raws, field = S.crit){
   }
   S.selectedChip = -1;
   const parts = [];
-  if (over) parts.push(`Можно добавить не больше ${LIMIT} значений — ${over} не добавлено`);
+  if (over) parts.push(`Можно добавить не больше ${LIMIT} ${plural(LIMIT,"значения","значений","значений")} — ${over} не ${over === 1 ? "добавлено" : "добавлены"}`);
   if (dups) parts.push(dups === 1 ? "Это значение уже добавлено" : `${dups} значения уже были добавлены`);
   S.hint = parts.length ? { err:!!over, text:parts.join(". ") } : null;
   render();
@@ -549,7 +549,7 @@ function renderTop(){
   const invalid = S.chips.filter(x => !x.valid);
   let hint = S.hint;
   if (!hint && invalid.length) hint = { err:true, text: invalid.length === 1 ? invalid[0].error + ". Нажмите на значение, чтобы исправить" : `${invalid.length} значения с ошибкой не участвуют в поиске. Нажмите, чтобы исправить, или удалите` };
-  const showCount = S.chips.length >= 5;
+  const showCount = S.chips.length >= 2;
   const atLimit = S.chips.length >= LIMIT;
   top.innerHTML = `<div class="search-wrap">
     <div class="search" id="search">
@@ -562,7 +562,7 @@ function renderTop(){
           ${S.chips.map((ch, i) => `<span class="chip ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
             <span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(ch.value)}"><span class="mask"></span></button></span>`).join("")}
           <span class="qwrap"><input id="q" type="text" autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
-            ${c.ph ? `placeholder="${esc(atLimit ? "Достигнут лимит " + LIMIT + " значений" : S.chips.length ? "Добавить ещё" : c.ph)}"` : ""}
+            ${c.ph ? `placeholder="${esc(atLimit ? "Достигнут лимит: " + LIMIT + " " + plural(LIMIT,"значение","значения","значений") : S.chips.length ? "Добавить ещё" : c.ph)}"` : ""}
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>
         </div>
         <button class="clear-btn" data-act="clear" aria-label="${S.chips.length || S.text ? "Очистить поиск" : "Закрыть поиск"}" title="${S.chips.length || S.text ? "Очистить" : "Закрыть поиск"}"><span class="mask"></span></button>
@@ -762,7 +762,7 @@ function colCommit(){
   const r = addValues(raws, crit);
   if (!r.added && hadValues) { render(); runSearch(); }
   S.col.text = colValue(crit);
-  S.col.err = r.over ? `Можно добавить не больше ${LIMIT} значений` : "";
+  S.col.err = r.over ? `Можно добавить не больше ${LIMIT} ${plural(LIMIT,"значения","значений","значений")}` : "";
   renderResults(); focusCol();
 }
 function markKbd(){ document.querySelectorAll("#pop .opt").forEach((o,i) => o.classList.toggle("kbd", i === kbdIdx)); }
@@ -967,7 +967,7 @@ function scenario(k){
   if (k === "onboarding") { S.onboarded = false; store.set("orders-search-onboarded","0"); }
   else S.onboarded = true, store.set("orders-search-onboarded","1");
   if (k === "empty") { S.open = true; S.chips = [chip("order","10196099")]; }
-  if (k === "limit") { S.open = true; S.chips = ORDERS.slice(0, 20).map(o => chip("order", o.id.slice(0, 18))); }
+  if (k === "limit") { S.open = true; S.chips = ORDERS.slice(0, LIMIT).map(o => chip("order", o.id.slice(0, 18))); }
   render(); runSearch();
   if (S.open) focusInput();
 }

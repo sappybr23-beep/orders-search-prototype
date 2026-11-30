@@ -88,7 +88,12 @@ input { font: inherit; color: inherit; }
 .chip.invalid.selected { box-shadow: 0 0 0 2px var(--error); }
 .chip.flash { animation: flash .6s ease; }
 @keyframes flash { 0%,100% { transform: scale(1); } 30% { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(84,115,232,.35); } }
-.field input { flex: 1 1 120px; min-width: 120px; border: 0; background: transparent; outline: none; height: 40px; font-size: 15px; line-height: 20px; color: var(--primary); padding: 0; }
+.qwrap { position: relative; flex: 1 1 120px; min-width: 120px; display: flex; }
+.ghost { position: absolute; inset: 0; display: flex; align-items: center; white-space: pre; overflow: hidden; pointer-events: none; font-size: 15px; line-height: 20px; }
+.ghost .mirror { visibility: hidden; }
+.ghost .tip { color: var(--hint); flex: none; }
+.ghost .mob { display: none; }
+.field input { flex: 1 1 auto; width: 100%; min-width: 0; border: 0; background: transparent; outline: none; height: 40px; font-size: 15px; line-height: 20px; color: var(--primary); padding: 0; }
 .field input::placeholder { color: var(--secondary); }
 .clear-btn { width: 32px; height: 32px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; flex: none; align-self: flex-start; margin-top: 4px; color: var(--hint); transition: background .15s, color .15s; }
 .clear-btn .mask { width: 24px; height: 24px; --m: url(data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uL00vQ2xvc2UiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xNi4yOTMgNi4yOTMwNEMxNi42ODM2IDUuOTAyNTIgMTcuMzE2NiA1LjkwMjUyIDE3LjcwNzEgNi4yOTMwNEMxOC4wOTc2IDYuNjgzNTggMTguMDk3NiA3LjMxNjYxIDE3LjcwNzEgNy43MDcxMUwxMy40MTQxIDEyLjAwMDFMMTcuNzA3MSAxNi4yOTNDMTguMDk3NiAxNi42ODM2IDE4LjA5NzYgMTcuMzE2NiAxNy43MDcxIDE3LjcwNzFDMTcuMzE2NiAxOC4wOTc2IDE2LjY4MzYgMTguMDk3NSAxNi4yOTMgMTcuNzA3MUwxMi4wMDAxIDEzLjQxNDFMNy43MDcxMSAxNy43MDcxQzcuMzE2NjEgMTguMDk3NiA2LjY4MzU4IDE4LjA5NzUgNi4yOTMwNSAxNy43MDcxQzUuOTAyNTMgMTcuMzE2NiA1LjkwMjUzIDE2LjY4MzYgNi4yOTMwNSAxNi4yOTNMMTAuNTg2IDEyLjAwMDFMNi4yOTMwNSA3LjcwNzExQzUuOTAyNTMgNy4zMTY1OCA1LjkwMjUzIDYuNjgzNTcgNi4yOTMwNSA2LjI5MzA0QzYuNjgzNTcgNS45MDI1MiA3LjMxNjU5IDUuOTAyNTIgNy43MDcxMSA2LjI5MzA0TDEyLjAwMDEgMTAuNTg2TDE2LjI5MyA2LjI5MzA0WiIgZmlsbD0iI0I0QjhDQiIvPgo8L2c+Cjwvc3ZnPgo=); }
@@ -115,16 +120,12 @@ input { font: inherit; color: inherit; }
 /* ---------- table ---------- */
 .table-card { flex: 1; min-height: 0; background: var(--bg-container); border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 .table-scroll { flex: 1; min-height: 0; overflow: auto; }
-.grid { display: grid; grid-template-columns: minmax(180px,1fr) minmax(140px,.8fr) minmax(120px,.8fr) minmax(140px,.9fr) minmax(220px,1.2fr) minmax(160px,1fr) minmax(200px,1.3fr) minmax(180px,1fr) minmax(220px,1.5fr) minmax(170px,1.2fr); min-width: 1730px; }
+.grid { display: grid; grid-template-columns: minmax(160px,1fr) minmax(130px,1fr) minmax(120px,1fr) minmax(130px,1fr) minmax(230px,1.2fr) minmax(220px,2fr) minmax(150px,1fr); min-width: 1140px; }
 .grid > :first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-container); }
 .thead > :first-child { z-index: 3; }
 .row:hover > :first-child { background: var(--bg-hover); }
 .table-scroll.scrolled-x .grid > :first-child { box-shadow: 6px 0 10px -6px rgba(53,62,108,.18); }
 kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--bg-container); box-shadow: inset 0 0 0 1px var(--divider), 0 1px 0 var(--divider); font: 500 11px/1 var(--font); color: var(--primary); }
-.enter-hint { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px; border-radius: 10px; color: var(--secondary); font-size: 12px; white-space: nowrap; flex: none; align-self: flex-start; margin-top: 4px; opacity: .5; transition: opacity .15s; }
-.field.typing .enter-hint { opacity: 1; }
-.enter-hint:hover { background: rgba(53,62,108,.06); color: var(--primary); }
-.enter-hint .mob { display: none; }
 
 .thead { position: sticky; top: 0; z-index: 2; background: var(--bg-container); box-shadow: 0 4px 10px rgba(53,62,108,.04); }
 .th { height: 56px; display: flex; align-items: center; gap: 2px; padding: 0 8px; color: var(--secondary); white-space: nowrap; }
@@ -134,10 +135,9 @@ kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; b
 .th .cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #fff; font: 500 11px/18px var(--font); text-align: center; margin-left: 4px; flex: none; }
 .sort-btn { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; flex: none; cursor: pointer; }
 .sort-btn:hover { background: rgba(53,62,108,.06); }
-.th.editing { position: relative; height: 56px; min-height: 56px; background: var(--bg-container); color: var(--secondary); cursor: text; box-shadow: inset 0 -2px 0 var(--accent); }
+.th.editing { position: relative; height: 56px; min-height: 56px; background: var(--bg-container); color: var(--secondary); cursor: text; }
 .th.editing:hover { background: var(--bg-container); }
 .th.editing input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; padding: 0; font: 400 13px/20px var(--font); color: var(--primary); caret-color: var(--primary); }
-.th.editing.err { box-shadow: inset 0 -2px 0 var(--error); }
 .th.editing.err input { color: var(--error); }
 .th:first-child, .td:first-child { padding-left: 16px; }
 .th.r { justify-content: flex-end; }
@@ -237,12 +237,10 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
   .search-target .lbl { padding: 12px 0 12px 16px; }
   .field { min-height: 52px; padding: 6px 8px 6px 16px; }
   .field input { font-size: 13px; height: 40px; }
+  .ghost { font-size: 13px; }
+  .ghost .desk { display: none; }
+  .ghost .mob { display: inline; }
   .clear-btn { margin-top: 4px; }
-  .enter-hint { padding: 0 8px; }
-  .enter-hint { display: none; }
-  .field.typing .enter-hint { display: inline-flex; }
-  .enter-hint kbd { display: none; }
-  .enter-hint .mob { display: inline; color: var(--accent); font-weight: 600; font-size: 13px; }
   .pop.crit-pop { min-width: 0; }
   .hint { padding: 0 8px; }
   .table-card { display: none; }
@@ -561,11 +559,10 @@ function renderTop(){
         <div class="chips" id="chips">
           ${S.chips.map((ch, i) => `<span class="chip ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
             <span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(ch.value)}"><span class="mask"></span></button></span>`).join("")}
-          <input id="q" type="text" autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
+          <span class="qwrap"><input id="q" type="text" autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
             ${c.ph ? `placeholder="${esc(atLimit ? "Достигнут лимит " + LIMIT + " значений" : S.chips.length ? "Добавить ещё" : c.ph)}"` : ""}
-            enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}">
+            enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>
         </div>
-        <button class="enter-hint" data-act="commit" tabindex="-1" title="Нажмите Enter, чтобы найти" aria-label="Найти (Enter)"><kbd>Enter</kbd><span class="mob">Найти</span></button>
         <button class="clear-btn" data-act="clear" aria-label="${S.chips.length || S.text ? "Очистить поиск" : "Закрыть поиск"}" title="${S.chips.length || S.text ? "Очистить" : "Закрыть поиск"}"><span class="mask"></span></button>
       </div>
     </div>
@@ -631,22 +628,19 @@ function renderResults(){
   const pth = (label, cls = "") => `<div class="th ${cls}" role="columnheader"><span class="lbl-t">${label}</span></div>`;
   const colFocused = document.activeElement && document.activeElement.id === "colq";
   const colCaret = colFocused ? document.activeElement.selectionStart : null;
-  const head = `<div class="grid thead" role="row">${colTh("Номер заказа","order","id")}${sth("ts","Дата и время")}${pth("Сумма","r")}${sth("status","Статус")}${colTh("Номер заказа в системе клиента","client")}${colTh("№ договора","contract")}${colTh("Электронная почта","email")}${colTh("Номер телефона","phone")}${sth("sector","Сектор")}${colTh("Описание","desc")}</div>`;
+  const head = `<div class="grid thead" role="row">${colTh("Номер заказа","order","id")}${sth("ts","Дата и время")}${pth("Сумма","r")}${sth("status","Статус")}${colTh("Номер заказа в системе клиента","client")}${sth("sector","Сектор")}${colTh("Описание","desc")}</div>`;
   let body;
   if (S.loading) {
-    body = Array.from({ length: 8 }, () => `<div class="grid row">${[70,60,60,70,90,70,90,80,120,90].map((w,i) => `<div class="td ${i===2?"r":""}"><div class="sk" style="width:${w}%;margin-top:6px"></div>${i===1||i===8?`<div class="sk" style="width:${w-20}%;height:8px;margin-top:8px"></div>`:""}</div>`).join("")}</div>`).join("");
+    body = Array.from({ length: 8 }, () => `<div class="grid row">${[70,60,60,70,90,120,90].map((w,i) => `<div class="td ${i===2?"r":""}"><div class="sk" style="width:${w}%;margin-top:6px"></div>${i===1||i===5?`<div class="sk" style="width:${w-20}%;height:8px;margin-top:8px"></div>`:""}</div>`).join("")}</div>`).join("");
   } else if (!total) body = emptyHTML();
-  else body = slice.map(o => `<div class="grid row" role="row">
-      <div class="td"><a class="idlink t" href="#" data-order="${o.id}" title="${o.id}">${hl(o.id,"id")}</a></div>
+  else body = slice.map(o => { const ex = extraMatch(o); return `<div class="grid row" role="row">
+      <div class="td"><a class="idlink t" href="#" data-order="${o.id}" title="${o.id}">${hl(o.id,"id")}</a>${ex ? `<span class="s" title="${esc(ex.label + ": " + ex.value)}">${ex.label}: <mark>${esc(ex.value)}</mark></span>` : ""}</div>
       <div class="td"><span class="t">${o.time}</span><span class="s">${o.date}</span></div>
       <div class="td r"><span class="m">${money(o.amount)}</span></div>
       <div class="td"><span class="status ${stClass(o.status)}">${o.status}</span></div>
       <div class="td"><span class="t2" title="${esc(o.sys)}">${hl(o.sys,"sys")}</span></div>
-      <div class="td"><span class="t" title="${esc(o.contract)}">${hl(o.contract,"contract")}</span></div>
-      <div class="td"><span class="t" title="${esc(o.email)}">${hl(o.email,"email")}</span></div>
-      <div class="td"><span class="t" style="font-variant-numeric:tabular-nums">${hl(o.phone,"phone")}</span></div>
       <div class="td"><span class="t">${o.sector}</span><span class="s" title="${esc(o.merchant)}">${esc(o.merchant)}</span></div>
-      <div class="td"><span class="t2w" title="${esc(o.desc)}">${hl(o.desc,"desc")}</span></div></div>`).join("");
+      <div class="td"><span class="t2w" title="${esc(o.desc)}">${hl(o.desc,"desc")}</span></div></div>`; }).join("");
   const pagerBtns = [];
   const win = pages <= 7 ? [...Array(pages).keys()].map(i => i + 1) : [1, ...[S.page - 1, S.page, S.page + 1].filter(p => p > 1 && p < pages), pages];
   let prev = 0; for (const p of win) { if (p - prev > 1) pagerBtns.push(`<span>…</span>`); pagerBtns.push(`<button data-page="${p}" ${p === S.page ? 'aria-current="true"' : ""}>${p}</button>`); prev = p; }
@@ -684,6 +678,13 @@ function render(){
   renderTop(); renderResults(); renderCoach();
   if (active && S.open) { const q = $("#q"); q.focus(); try { q.setSelectionRange(caret, caret); } catch(e){} }
 }
+function updateGhost(){
+  const q = $("#q"), g = document.querySelector(".ghost"); if (!q || !g) return;
+  g.hidden = !q.value; g.querySelector(".mirror").textContent = q.value;
+  g.style.transform = `translateX(${-q.scrollLeft}px)`;
+}
+document.addEventListener("scroll", e => { if (e.target && e.target.id === "q") updateGhost(); }, true);
+document.addEventListener("selectionchange", () => { if (document.activeElement && document.activeElement.id === "q") updateGhost(); });
 function focusInput(selectAll){ requestAnimationFrame(() => { const q = $("#q"); if (q) { q.focus(); const n = q.value.length; q.setSelectionRange(selectAll ? 0 : n, n); } }); }
 
 /* ================= popovers ================= */
@@ -905,6 +906,7 @@ document.addEventListener("input", e => {
   }
   S.text = v;
   const fld = $("#field"); if (fld) fld.classList.toggle("typing", !!v.trim());
+  updateGhost();
   if (S.hint && !S.hint.err) { S.hint = null; renderTop(); focusInput(); }
 });
 document.addEventListener("paste", e => {

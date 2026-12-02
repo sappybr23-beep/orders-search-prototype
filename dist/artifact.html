@@ -131,10 +131,11 @@ kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; b
 
 .thead { position: sticky; top: 0; z-index: 2; background: var(--bg-container); box-shadow: 0 4px 10px rgba(53,62,108,.04); }
 .th { height: 56px; display: flex; align-items: center; gap: 2px; padding: 0 8px; color: var(--secondary); white-space: nowrap; }
+.th.col-search.off { cursor: default; }
 .th .lbl-t { overflow: hidden; text-overflow: ellipsis; }
 .th .lbl-t.val { flex: 1; min-width: 0; color: var(--primary); }
-.th.col-search { cursor: text; transition: background .15s, color .15s; }
-.th.col-search:hover { background: var(--bg-hover); color: var(--primary); }
+.th.col-search:where(:not(.off)) { cursor: text; transition: background .15s, color .15s; }
+.th.col-search:where(:not(.off)):hover { background: var(--bg-hover); color: var(--primary); }
 .sort-btn { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; flex: none; cursor: pointer; }
 .sort-btn:hover { background: rgba(53,62,108,.06); }
 .th.editing { position: relative; height: 56px; min-height: 56px; background: var(--bg-container); color: var(--secondary); cursor: text; }
@@ -324,6 +325,7 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
     <button data-sc="onboarding">Показать онбординг заново</button>
     <button data-sc="empty">Ничего не найдено</button>
     <button data-sc="taken">Атрибут уже в поиске</button>
+    <button data-sc="limit">Лимит: 5 атрибутов</button>
     <button data-sc="reset">Сбросить всё</button>
     <div class="cap">Загрузка</div>
     <button data-sc="delay" id="delayBtn">Скелетон при поиске: вкл</button>
@@ -394,6 +396,11 @@ const CRIT = {
 const CRIT_ORDER = ["order","client","desc","contract","email","phone"];
 /* one chip per attribute: an attribute stays taken until its chip is removed */
 const taken = field => S.chips.some(c => c.field === field);
+/* at most LIMIT different attributes in one search */
+const LIMIT = 5;
+const LIMIT_TEXT = `Можно искать не больше чем по ${LIMIT} атрибутам`;
+const atLimit = () => S.chips.length >= LIMIT;
+const blocked = field => taken(field) || atLimit();
 function normPhone(v){
   let d = v.replace(/\D/g,"");
   if (d.length === 11 && (d[0] === "8" || d[0] === "7")) d = "7" + d.slice(1);
@@ -471,7 +478,7 @@ function filtersActive(){ return S.f.period !== "today" || S.f.status.size || S.
 function addValue(raw, field = S.crit){
   const c = CRIT[field], raws = splitRaw(raw, field);
   if (!raws.length) return;
-  if (taken(field)) return;
+  if (blocked(field)) return;
   const value = c.norm(raws[0]), v = c.valid(value);
   S.chips.push({ id:++uid, field, value, valid:v === true, error:v === true ? "" : v });
   S.selectedChip = -1;
@@ -539,7 +546,7 @@ function renderTop(){
   const invalid = S.chips.filter(x => !x.valid);
   let hint = S.hint;
   if (!hint && invalid.length) hint = { err:true, text: invalid.length === 1 ? invalid[0].error + ". Нажмите на значение, чтобы исправить" : `${invalid.length} значения с ошибкой не участвуют в поиске. Нажмите, чтобы исправить, или удалите` };
-  const locked = taken(S.crit);
+  const locked = blocked(S.crit);
   if (locked) S.text = "";
   top.innerHTML = `<div class="search-wrap">
     <div class="search" id="search">
@@ -552,7 +559,7 @@ function renderTop(){
           ${S.chips.map((ch, i) => `<span class="chip ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
             <span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(ch.value)}"><span class="mask"></span></button></span>`).join("")}
           <span class="qwrap ${locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
-            placeholder="${esc(!locked ? c.ph : CRIT_ORDER.every(taken) ? "Все атрибуты заняты" : "Выберите другой атрибут")}"
+            placeholder="${esc(!locked ? c.ph : atLimit() ? `Достигнут лимит: ${LIMIT} атрибутов` : "Выберите другой атрибут")}"
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>
         </div>
         <button class="clear-btn" data-act="clear" aria-label="${S.chips.length || S.text ? "Очистить поиск" : "Закрыть поиск"}" title="${S.chips.length || S.text ? "Очистить" : "Закрыть поиск"}"><span class="mask"></span></button>
@@ -610,7 +617,7 @@ function renderResults(){
         <span class="colwrap"><input id="colq" type="text" autocomplete="off" spellcheck="false" maxlength="200" enterkeyhint="search" aria-label="Поиск по столбцу «${esc(c.noun)}»${S.col.err ? ". " + esc(S.col.err) : ""}" ${S.col.err ? 'aria-invalid="true"' : ""}
           inputmode="${crit === "phone" ? "tel" : crit === "order" ? "numeric" : crit === "email" ? "email" : "text"}" value="${esc(S.col.text)}"><span class="ghost colghost" aria-hidden="true" ${colPending() ? "" : "hidden"}><span class="mirror">${esc(S.col.text)}</span><span class="tip">&nbsp;(нажмите Enter)</span></span></span>${sortEl}</div>`;
     }
-    return `<div class="th col-search ${sorted ? "sorted" : ""}" data-col="${crit}" role="columnheader" tabindex="0" aria-sort="${sortKey ? ariaSort(sortKey) : "none"}" title="${n ? esc(label + ": " + colValue(crit)) : "Нажмите, чтобы искать по столбцу"}">${n ? `<span class="lbl-t val">${esc(colValue(crit))}</span>` : `<span class="lbl-t">${label}</span>`}${sortEl}</div>`;
+    return `<div class="th col-search ${sorted ? "sorted" : ""} ${!n && atLimit() ? "off" : ""}" data-col="${crit}" role="columnheader" tabindex="0" aria-sort="${sortKey ? ariaSort(sortKey) : "none"}" title="${n ? esc(label + ": " + colValue(crit)) : atLimit() ? LIMIT_TEXT : "Нажмите, чтобы искать по столбцу"}">${n ? `<span class="lbl-t val">${esc(colValue(crit))}</span>` : `<span class="lbl-t">${label}</span>`}${sortEl}</div>`;
   };
   const sth = (key, label) => `<div class="th sortable ${S.sort.key === key ? "sorted" : ""}" data-sort="${key}" role="columnheader" tabindex="0" aria-sort="${ariaSort(key)}"><span class="lbl-t">${label}</span><img class="ico16 sort" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uL1MvU29ydCI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xMS40NDQgMy45OTk5OEMxMS40NDQgMy42MzE3OSAxMS4xNDU1IDMuMzMzMzEgMTAuNzc3MyAzLjMzMzMxQzEwLjQwOTMgMy4zMzM1NSAxMC4xMTA3IDMuNjMxOTQgMTAuMTEwNyAzLjk5OTk4VjExLjI3OTNMOS4wMjY2OCAxMC4xOTUzTDguOTc1OSAxMC4xNDk3QzguNzE0MDUgOS45MzYyNiA4LjMyODAxIDkuOTUxMjYgOC4wODM5NyAxMC4xOTUzQzcuODQwMDQgMTAuNDM5MyA3LjgyNDk2IDEwLjgyNTQgOC4wMzg0IDExLjA4NzJMOC4wODM5NyAxMS4xMzhMMTAuMzA2IDEzLjM2QzEwLjQzMDkgMTMuNDg0OSAxMC42MDA3IDEzLjU1NTIgMTAuNzc3MyAxMy41NTUzQzEwLjk1NDEgMTMuNTU1MyAxMS4xMjM3IDEzLjQ4NSAxMS4yNDg3IDEzLjM2TDEzLjQ3MTMgMTEuMTM4QzEzLjczMTUgMTAuODc3NyAxMy43MzE1IDEwLjQ1NTYgMTMuNDcxMyAxMC4xOTUzQzEzLjIxMSA5LjkzNTA5IDEyLjc4OSA5LjkzNTA5IDEyLjUyODYgMTAuMTk1M0wxMS40NDQgMTEuMjc5M1YzLjk5OTk4WiIgZmlsbD0iI0I0QjhDQiIvPgo8cGF0aCBpZD0iVmVjdG9yXzIiIGQ9Ik01LjY5MzM2IDMuNTI4NDVDNS40NDkyNSAzLjI4NDQ2IDUuMDYzMjQgMy4yNjkyOCA0LjgwMTQzIDMuNDgyODhMNC43NTA2NSAzLjUyODQ1TDIuNTI4NjQgNS43NTA0NkMyLjI2ODMzIDYuMDEwNzcgMi4yNjg0IDYuNDMyODEgMi41Mjg2NCA2LjY5MzE2QzIuNzg5IDYuOTUzNDYgMy4yMTEwMiA2Ljk1MzUgMy40NzEzNSA2LjY5MzE2TDQuNTU1MzQgNS42MDkxOFYxMi44ODg1QzQuNTU1MzQgMTMuMjU2NiA0Ljg1MzkxIDEzLjU1NSA1LjIyMiAxMy41NTUxQzUuNTkwMTQgMTMuNTU1MSA1Ljg4ODY3IDEzLjI1NjYgNS44ODg2NyAxMi44ODg1VjUuNjA4NTNMNi45NzMzIDYuNjkzMTZMNy4wMjM0MyA2LjczOTM5QzcuMjg1MjggNi45NTI5NCA3LjY3MTk0IDYuOTM3MjQgNy45MTYwMSA2LjY5MzE2QzguMTU5ODIgNi40NDkwOCA4LjE3NTA1IDYuMDYyOTkgNy45NjE1OSA1LjgwMTI0TDcuOTE2MDEgNS43NTA0Nkw1LjY5MzM2IDMuNTI4NDVaIiBmaWxsPSIjQjRCOENCIi8+CjwvZz4KPC9zdmc+Cg==" alt=""></div>`;
   const pth = (label, cls = "") => `<div class="th ${cls}" role="columnheader"><span class="lbl-t">${label}</span></div>`;
@@ -703,7 +710,7 @@ function placePop(anchor, extraClass){
 function openCritPop(btn){
   if (popFor === "crit") { closePop(); return; }
   const p = $("#pop");
-  p.innerHTML = CRIT_ORDER.map(k => `<button class="opt" role="option" data-crit="${k}" ${taken(k) ? `disabled title="Уже в поиске"` : ""} aria-selected="${k === S.crit}">${esc(CRIT[k].menu)}<svg class="check" viewBox="0 0 18 18" fill="none"><path d="M3.5 9.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("");
+  p.innerHTML = CRIT_ORDER.map(k => `<button class="opt" role="option" data-crit="${k}" ${taken(k) ? `disabled title="Уже в поиске"` : atLimit() ? `disabled title="${LIMIT_TEXT}"` : ""} aria-selected="${k === S.crit}">${esc(CRIT[k].menu)}<svg class="check" viewBox="0 0 18 18" fill="none"><path d="M3.5 9.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("");
   popFor = "crit"; kbdIdx = CRIT_ORDER.indexOf(S.crit);
   btn.setAttribute("aria-expanded","true"); placePop(btn, "crit-pop"); markKbd();
 }
@@ -726,6 +733,7 @@ function colValue(crit){ return S.chips.filter(x => x.field === crit).map(x => x
 function colPending(){ return S.col.crit && S.col.text.trim() && S.col.text.trim() !== colValue(S.col.crit); }
 function startCol(crit){
   if (S.col.crit === crit) return focusCol();
+  if (atLimit() && !taken(crit)) return;
   S.col = { crit, text:colValue(crit), err:"" };
   closePop(); renderResults(); focusCol();
 }
@@ -743,6 +751,7 @@ function colCommit(){
   }
   const ok = c.valid(c.norm(raws[0]));
   if (ok !== true) { S.col.err = ok; renderResults(); focusCol(); return; }
+  if (atLimit() && !hadValues) { S.col.err = LIMIT_TEXT; renderResults(); focusCol(); return; }
   /* a new value replaces this column's chip */
   if (!S.open) { S.open = true; dismissCoach(true); }
   S.chips = S.chips.filter(x => x.field !== crit);
@@ -751,10 +760,10 @@ function colCommit(){
   S.col.err = "";
   renderResults(); focusCol();
 }
-function moveKbd(d){ for (let n = 0; n < CRIT_ORDER.length; n++) { kbdIdx = (kbdIdx + d + CRIT_ORDER.length) % CRIT_ORDER.length; if (!taken(CRIT_ORDER[kbdIdx])) break; } markKbd(); }
+function moveKbd(d){ for (let n = 0; n < CRIT_ORDER.length; n++) { kbdIdx = (kbdIdx + d + CRIT_ORDER.length) % CRIT_ORDER.length; if (!blocked(CRIT_ORDER[kbdIdx])) break; } markKbd(); }
 function markKbd(){ document.querySelectorAll("#pop .opt").forEach((o,i) => o.classList.toggle("kbd", i === kbdIdx)); }
 function setCrit(k){
-  if (taken(k)) return;
+  if (blocked(k)) return;
   S.crit = k; S.hint = null; closePop();
   if (k === "phone" && S.text && /^[\d\s()+\-]*$/.test(S.text)) S.text = fmtPhoneTyping(S.text);
   render(); focusInput();
@@ -947,6 +956,7 @@ function scenario(k){
   if (k === "onboarding") { S.onboarded = false; store.set("orders-search-onboarded","0"); }
   else S.onboarded = true, store.set("orders-search-onboarded","1");
   if (k === "empty") { S.open = true; S.chips = [chip("order","10196099")]; }
+  if (k === "limit") { const o = ORDERS.find(x => x.desc && x.sys && x.date === "20.12.2023"); S.open = true; S.chips = ["order","client","desc","contract","email"].map(f => chip(f, o[CRIT[f].hl] ?? "")); }
   if (k === "taken") { S.open = true; S.chips = [chip("order","10198975")]; }
   render(); runSearch();
   if (S.open) focusInput();

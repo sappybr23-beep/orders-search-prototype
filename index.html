@@ -89,6 +89,7 @@ input { font: inherit; color: inherit; }
 .chip.flash { animation: flash .6s ease; }
 @keyframes flash { 0%,100% { transform: scale(1); } 30% { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(84,115,232,.35); } }
 .qwrap { position: relative; flex: 1 1 120px; min-width: 120px; display: flex; }
+.qwrap.full { flex-basis: 200px; }
 .ghost { position: absolute; inset: 0; display: flex; align-items: center; white-space: pre; overflow: hidden; pointer-events: none; font-size: 15px; line-height: 20px; }
 .ghost .mirror { visibility: hidden; }
 .ghost .tip { color: var(--hint); flex: none; }
@@ -101,7 +102,6 @@ input { font: inherit; color: inherit; }
 .clear-btn:active { background: var(--secondary); color: #fff; }
 .hint { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--secondary); padding: 0 16px; margin-top: -8px; }
 .hint.err { color: var(--error); }
-.hint .count { margin-left: auto; color: var(--secondary); white-space: nowrap; }
 
 /* ---------- dropdowns ---------- */
 .pop { position: absolute; z-index: 30; background: var(--bg-container); border-radius: 16px; box-shadow: var(--shadow-pop); padding: 8px 0; min-width: 300px; }
@@ -549,8 +549,8 @@ function renderTop(){
   const invalid = S.chips.filter(x => !x.valid);
   let hint = S.hint;
   if (!hint && invalid.length) hint = { err:true, text: invalid.length === 1 ? invalid[0].error + ". Нажмите на значение, чтобы исправить" : `${invalid.length} значения с ошибкой не участвуют в поиске. Нажмите, чтобы исправить, или удалите` };
-  const showCount = S.chips.length >= 2;
   const atLimit = S.chips.length >= LIMIT;
+  if (atLimit) S.text = "";
   top.innerHTML = `<div class="search-wrap">
     <div class="search" id="search">
       <div class="search-target">
@@ -561,14 +561,14 @@ function renderTop(){
         <div class="chips" id="chips">
           ${S.chips.map((ch, i) => `<span class="chip ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
             <span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(ch.value)}"><span class="mask"></span></button></span>`).join("")}
-          <span class="qwrap"><input id="q" type="text" autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
+          <span class="qwrap ${atLimit ? "full" : ""}"><input id="q" type="text" ${atLimit ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
             ${c.ph ? `placeholder="${esc(atLimit ? "Достигнут лимит: " + LIMIT + " " + plural(LIMIT,"значение","значения","значений") : S.chips.length ? "Добавить ещё" : c.ph)}"` : ""}
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>
         </div>
         <button class="clear-btn" data-act="clear" aria-label="${S.chips.length || S.text ? "Очистить поиск" : "Закрыть поиск"}" title="${S.chips.length || S.text ? "Очистить" : "Закрыть поиск"}"><span class="mask"></span></button>
       </div>
     </div>
-    ${hint || showCount ? `<div class="hint ${hint && hint.err ? "err" : ""}"><span>${hint ? esc(hint.text) : ""}</span>${showCount ? `<span class="count">${S.chips.length} из ${LIMIT}</span>` : ""}</div>` : ""}
+    ${hint ? `<div class="hint ${hint && hint.err ? "err" : ""}"><span>${esc(hint.text)}</span></div>` : ""}
     ${filtersHTML(false)}
   </div>`;
 }
@@ -584,8 +584,8 @@ function hl(text, key){
   }
   return html;
 }
-function extraMatch(o){
-  for (const c of validChips()) { const cr = CRIT[c.field]; if (cr.extra && cr.match(o, c.value)) return { label: cr.extraLabel, value: o[cr.extra] }; }
+function extraMatch(o){ /* first matched field that has no column */
+  for (const c of validChips()) { const cr = CRIT[c.field]; if (cr.extra && cr.match(o, c.value)) return { field: c.field, label: cr.extraLabel, value: o[cr.extra] }; }
   return null;
 }
 function emptyHTML(){
@@ -658,7 +658,7 @@ function renderResults(){
     cards = list.slice(0, S.mobShown).map(o => { const ex = extraMatch(o); return `<article class="card">
       <div class="card-h"><a class="idlink" href="#" data-order="${o.id}">${hl(o.id,"id")}</a><span class="status ${stClass(o.status)}">${o.status}</span></div>
       <div>
-        ${ex ? `<div class="kv"><span class="k">${ex.label}</span><span class="v"><mark>${esc(ex.value)}</mark></span></div>` : ""}
+        ${ex && ex.field !== "phone" ? `<div class="kv"><span class="k">${ex.label}</span><span class="v"><mark>${esc(ex.value)}</mark></span></div>` : ""}
         ${validChips().some(c => c.field === "client") ? `<div class="kv"><span class="k">Номер в системе</span><span class="v">${hl(o.sys,"sys")}</span></div>` : ""}
         <div class="kv"><span class="k">Номер сектора</span><span class="v">${o.sector}</span></div>
         <div class="kv"><span class="k">Дата и время</span><span class="v">${o.date} ${o.time}</span></div>
@@ -734,8 +734,14 @@ function openSizePop(btn){
 }
 function colValue(crit){ return S.chips.filter(x => x.field === crit).map(x => x.value).join(", "); }
 function colPending(){ return S.col.crit && S.col.text.trim() && S.col.text.trim() !== colValue(S.col.crit); }
+function limitHint(){
+  S.hint = { err:true, text:`Можно добавить не больше ${LIMIT} ${plural(LIMIT,"значения","значений","значений")}. Удалите одно, чтобы добавить новое` };
+  S.open = true; render();
+}
 function startCol(crit){
   if (S.col.crit === crit) return focusCol();
+  /* limit reached: only a column that already has values can be edited */
+  if (S.chips.length >= LIMIT && !S.chips.some(c => c.field === crit)) { S.col = { crit:null, text:"", err:"" }; return limitHint(); }
   S.col = { crit, text:colValue(crit), err:"" };
   closePop(); renderResults(); focusCol();
 }
@@ -762,7 +768,7 @@ function colCommit(){
   const r = addValues(raws, crit);
   if (!r.added && hadValues) { render(); runSearch(); }
   S.col.text = colValue(crit);
-  S.col.err = r.over ? `Можно добавить не больше ${LIMIT} ${plural(LIMIT,"значения","значений","значений")}` : "";
+  S.col.err = ""; /* overflow is explained in the hint under the search bar */
   renderResults(); focusCol();
 }
 function markKbd(){ document.querySelectorAll("#pop .opt").forEach((o,i) => o.classList.toggle("kbd", i === kbdIdx)); }
@@ -877,6 +883,7 @@ document.addEventListener("keydown", e => {
   }
   if (e.target.id !== "q") return;
   const q = e.target;
+  if (q.readOnly && e.key.length === 1 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); limitHint(); return; }
   if (e.key === "Enter") {
     e.preventDefault();
     if (q.value.trim()) { S.text = ""; addValues(splitRaw(q.value)); focusInput(); }

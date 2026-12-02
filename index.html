@@ -120,7 +120,7 @@ input { font: inherit; color: inherit; }
 /* ---------- table ---------- */
 .table-card { flex: 1; min-height: 0; background: var(--bg-container); border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 .table-scroll { flex: 1; min-height: 0; overflow: auto; }
-.grid { display: grid; grid-template-columns: minmax(163px,1fr) minmax(163px,1fr) minmax(163px,1fr) minmax(163px,1fr) minmax(163px,1fr) minmax(325px,2fr) minmax(163px,1fr); min-width: 1303px; }
+.grid { display: grid; grid-template-columns: minmax(163px,1fr) minmax(163px,1fr) minmax(163px,1fr) minmax(163px,1fr) minmax(232px,1fr) minmax(325px,2fr) minmax(163px,1fr); min-width: 1372px; }
 .grid > :first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-container); }
 .thead > :first-child { z-index: 3; }
 .row:hover > :first-child { background: var(--bg-hover); }
@@ -321,7 +321,7 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
     <div class="cap">Сценарии</div>
     <button data-sc="onboarding">Показать онбординг заново</button>
     <button data-sc="empty">Ничего не найдено</button>
-    <button data-sc="limit">Лимит 4 значения</button>
+    <button data-sc="limit">Лимит 5 значений</button>
     <button data-sc="reset">Сбросить всё</button>
     <div class="cap">Загрузка</div>
     <button data-sc="delay" id="delayBtn">Скелетон при поиске: вкл</button>
@@ -370,27 +370,27 @@ const DAY = 86400000;
 
 /* ================= search criteria ================= */
 const CRIT = {
-  order:    { menu:"№ заказа", label:"№ заказа", noun:"Номер заказа", ph:"Введите номер заказа", spaceSplit:true,
+  order:    { menu:"Номер заказа", label:"Номер заказа", noun:"Номер заказа", ph:"Введите номер заказа", spaceSplit:true,
               norm:v=>v.replace(/\s+/g,""), valid:v=>/^\d{1,20}$/.test(v) || "Номер заказа — только цифры, до 20 знаков",
               match:(o,v)=>o.id.includes(v), hl:"id" },
-  contract: { menu:"№ договора", label:"№ договора", noun:"Номер договора", ph:"Введите номер договора", spaceSplit:true,
+  contract: { menu:"Номер договора", label:"Номер договора", noun:"Номер договора", ph:"Введите номер договора", spaceSplit:true,
               norm:v=>v.trim(), valid:v=>/^[\p{L}\d\-\/._]{1,40}$/u.test(v) || "Номер договора: буквы, цифры и символы - / . _",
               match:(o,v)=>o.contract.toLowerCase().includes(v.toLowerCase()), hl:"contract", extra:"contract", extraLabel:"Договор" },
-  client:   { menu:"№ заказа в системе клиента", label:"№ заказа в системе клиента", noun:"Номер в системе клиента", ph:"Введите номер заказа в системе клиента", spaceSplit:true,
+  client:   { menu:"Номер заказа в системе клиента", label:"Номер заказа в системе клиента", noun:"Номер заказа в системе клиента", ph:"Введите номер заказа в системе клиента", spaceSplit:true,
               norm:v=>v.trim(), valid:v=>(v.length<=64 && !/\s/.test(v)) || "Номер в системе клиента — без пробелов, до 64 знаков",
               match:(o,v)=>o.sys.toLowerCase().includes(v.toLowerCase()), hl:"sys" },
-  desc:     { menu:"Описанию", label:"Описанию", noun:"Описание", ph:"Введите описание заказа", spaceSplit:false,
+  desc:     { menu:"Описание", label:"Описание", noun:"Описание", ph:"Введите описание заказа", spaceSplit:false,
               norm:v=>v.trim().replace(/\s+/g," "), valid:v=>(v.length>=2 && v.length<=200) || "Описание — от 2 до 200 символов",
               match:(o,v)=>o.desc.toLowerCase().includes(v.toLowerCase()), hl:"desc" },
-  email:    { menu:"Электронной почте", label:"Электронной почте", noun:"Электронная почта", ph:"Введите электронную почту", spaceSplit:true,
+  email:    { menu:"Электронная почта", label:"Электронная почта", noun:"Электронная почта", ph:"Введите электронную почту", spaceSplit:true,
               norm:v=>v.trim().toLowerCase(), valid:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || "Неверный формат почты, пример: name@mail.ru",
               match:(o,v)=>o.email.toLowerCase()===v, hl:"email", extra:"email", extraLabel:"Почта" },
-  phone:    { menu:"Номеру телефона", label:"Номеру телефона", noun:"Номер телефона", ph:"+7 (___) ___-__-__", spaceSplit:false,
+  phone:    { menu:"Номер телефона", label:"Номер телефона", noun:"Номер телефона", ph:"+7 (___) ___-__-__", spaceSplit:false,
               norm:normPhone, valid:v=>true,
               match:(o,v)=>{ const d = v.replace(/\D/g,""); return !!d && (o.phone === v || o.phone.replace(/\D/g,"").includes(d)); }, hl:"phone", extra:"phone", extraLabel:"Телефон" },
 };
-const CRIT_ORDER = ["order","contract","client","desc","email","phone"];
-const LIMIT = 4;
+const CRIT_ORDER = ["order","client","desc","contract","email","phone"];
+const LIMIT = 5;
 function normPhone(v){
   let d = v.replace(/\D/g,"");
   if (d.length === 11 && (d[0] === "8" || d[0] === "7")) d = "7" + d.slice(1);
@@ -626,7 +626,7 @@ function renderResults(){
   const pth = (label, cls = "") => `<div class="th ${cls}" role="columnheader"><span class="lbl-t">${label}</span></div>`;
   const colFocused = document.activeElement && document.activeElement.id === "colq";
   const colCaret = colFocused ? document.activeElement.selectionStart : null;
-  const head = `<div class="grid thead" role="row">${colTh("Номер заказа","order","id")}${sth("ts","Дата и время")}${pth("Сумма","r")}${sth("status","Статус")}${colTh("Номер заказа в системе клиента","client")}${sth("sector","Сектор")}${colTh("Описание","desc")}</div>`;
+  const head = `<div class="grid thead" role="row">${colTh(CRIT.order.menu,"order","id")}${sth("ts","Дата и время")}${pth("Сумма","r")}${sth("status","Статус")}${colTh(CRIT.client.menu,"client")}${sth("sector","Сектор")}${colTh(CRIT.desc.menu,"desc")}</div>`;
   let body;
   if (S.loading) {
     body = Array.from({ length: 8 }, () => `<div class="grid row">${[70,60,60,70,90,120,90].map((w,i) => `<div class="td ${i===2?"r":""}"><div class="sk" style="width:${w}%;margin-top:6px"></div>${i===1||i===5?`<div class="sk" style="width:${w-20}%;height:8px;margin-top:8px"></div>`:""}</div>`).join("")}</div>`).join("");

@@ -474,7 +474,7 @@ function filtersActive(){ return S.f.period !== "today" || S.f.status.size || S.
 function addValue(raw, field = S.crit){
   const c = CRIT[field], raws = splitRaw(raw, field);
   if (!raws.length) return;
-  if (taken(field)) return lockHint(field);
+  if (taken(field)) return;
   const value = c.norm(raws[0]), v = c.valid(value);
   S.chips.push({ id:++uid, field, value, valid:v === true, error:v === true ? "" : v });
   S.selectedChip = -1;
@@ -727,10 +727,6 @@ function openSizePop(btn){
 }
 function colValue(crit){ return S.chips.filter(x => x.field === crit).map(x => x.value).join(", "); }
 function colPending(){ return S.col.crit && S.col.text.trim() && S.col.text.trim() !== colValue(S.col.crit); }
-function lockHint(field){
-  S.hint = { err:true, text: CRIT_ORDER.every(taken) ? "Все атрибуты уже используются. Удалите значение, чтобы искать заново" : `«${CRIT[field].menu}» уже в поиске. Удалите это значение или выберите другой атрибут` };
-  render();
-}
 function startCol(crit){
   if (S.col.crit === crit) return focusCol();
   S.col = { crit, text:colValue(crit), err:"" };
@@ -834,7 +830,7 @@ document.addEventListener("click", e => {
     if (a === "clear-search") return clearOrClose();
     if (a === "reset-filters") { S.f = { period:"today", status:new Set(), sector:new Set(), regular:"all", pay:new Set() }; render(); return runSearch(); }
   }
-  if (t.closest("#field") && !t.closest("button")) { if (taken(S.crit)) lockHint(S.crit); focusInput(); }
+  if (t.closest("#field") && !t.closest("button")) focusInput();
   if (S.selectedChip >= 0 && !t.closest("#field")) { S.selectedChip = -1; renderTop(); }
 });
 document.addEventListener("click", e => {
@@ -871,7 +867,6 @@ document.addEventListener("keydown", e => {
   }
   if (e.target.id !== "q") return;
   const q = e.target;
-  if (q.readOnly && e.key.length === 1 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); lockHint(S.crit); return; }
   if (e.key === "Enter") {
     e.preventDefault();
     if (q.value.trim()) { const v = q.value; S.text = ""; addValue(v); focusInput(); }
@@ -911,7 +906,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("paste", e => {
   const i = e.target; if (i.id !== "q" && i.id !== "colq") return;
-  if (i.readOnly) { e.preventDefault(); lockHint(S.crit); return; }
+  if (i.readOnly) return;
   const txt = e.clipboardData.getData("text");
   if (!/[\n\r]/.test(txt.trim())) return;
   /* an input would glue pasted lines together: keep them apart */

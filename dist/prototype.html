@@ -79,7 +79,9 @@ input { font: inherit; color: inherit; }
 .field.focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .field.has-error.focus { box-shadow: inset 0 0 0 1.5px var(--error); }
 .chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.chip { height: 28px; max-width: 240px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; border-radius: 16px; background: var(--primary); color: #fff; font-size: 11px; line-height: 16px; flex: none; transition: transform .15s; }
+.chip { height: 28px; max-width: 300px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; border-radius: 16px; background: var(--primary); color: #fff; font-size: 11px; line-height: 16px; flex: none; transition: transform .15s; }
+.chip .k { flex: none; color: rgba(255,255,255,.62); white-space: nowrap; cursor: pointer; }
+.chip.invalid .k { color: rgba(217,58,63,.7); }
 .chip .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .chip .x { width: 16px; height: 16px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
 .chip .x .mask { width: 16px; height: 16px; --m: url(data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uL00vQ2xvc2UiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMC44NjE1IDQuMTk1NDhDMTEuMTIxOCAzLjkzNTEzIDExLjU0NDUgMy45MzUxMyAxMS44MDQ5IDQuMTk1NDhDMTIuMDY1IDQuNDU1NzkgMTIuMDY1IDQuODc3NTYgMTEuODA0OSA1LjEzNzg2TDguOTQyNTUgOC4wMDAxN0wxMS44MDQ5IDEwLjg2MTVDMTIuMDY1MiAxMS4xMjE4IDEyLjA2NTIgMTEuNTQ0NSAxMS44MDQ5IDExLjgwNDlDMTEuNTQ0NSAxMi4wNjUyIDExLjEyMTggMTIuMDY1MiAxMC44NjE1IDExLjgwNDlMOC4wMDAxNyA4Ljk0MjU1TDUuMTM3ODcgMTEuODA0OUM0Ljg3NzU2IDEyLjA2NSA0LjQ1NTc5IDEyLjA2NSA0LjE5NTQ4IDExLjgwNDlDMy45MzUxMyAxMS41NDQ1IDMuOTM1MTMgMTEuMTIxOCA0LjE5NTQ4IDEwLjg2MTVMNy4wNTY4MSA4LjAwMDE3TDQuMTk1NDggNS4xMzc4NkMzLjkzNTE0IDQuODc3NTEgMy45MzUxNCA0LjQ1NTgzIDQuMTk1NDggNC4xOTU0OEM0LjQ1NTgzIDMuOTM1MTMgNC44Nzc1MiAzLjkzNTEzIDUuMTM3ODcgNC4xOTU0OEw4LjAwMDE3IDcuMDU2ODFMMTAuODYxNSA0LjE5NTQ4WiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8L3N2Zz4K); }
@@ -377,22 +379,22 @@ const DAY = 86400000;
 
 /* ================= search criteria ================= */
 const CRIT = {
-  order:    { menu:"Номер заказа", label:"Номер заказа", noun:"Номер заказа", ph:"Введите номер заказа", spaceSplit:false,
+  order:    { short:"Заказ", menu:"Номер заказа", label:"Номер заказа", noun:"Номер заказа", ph:"Введите номер заказа", spaceSplit:false,
               norm:v=>v.replace(/\s+/g,""), valid:v=>/^\d{1,20}$/.test(v) || "Номер заказа — только цифры, до 20 знаков",
               match:(o,v)=>o.id.includes(v), hl:"id" },
-  contract: { menu:"Номер договора", label:"Номер договора", noun:"Номер договора", ph:"Введите номер договора", spaceSplit:true,
+  contract: { short:"Договор", menu:"Номер договора", label:"Номер договора", noun:"Номер договора", ph:"Введите номер договора", spaceSplit:true,
               norm:v=>v.trim(), valid:v=>/^[\p{L}\d\-\/._]{1,40}$/u.test(v) || "Номер договора: буквы, цифры и символы - / . _",
               match:(o,v)=>o.contract.toLowerCase().includes(v.toLowerCase()), hl:"contract", extra:"contract", extraLabel:"Договор" },
-  client:   { menu:"Номер заказа в системе клиента", label:"Номер заказа в системе клиента", noun:"Номер заказа в системе клиента", ph:"Введите номер заказа в системе клиента", spaceSplit:true,
+  client:   { short:"Заказ клиента", menu:"Номер заказа в системе клиента", label:"Номер заказа в системе клиента", noun:"Номер заказа в системе клиента", ph:"Введите номер заказа в системе клиента", spaceSplit:true,
               norm:v=>v.trim(), valid:v=>(v.length<=64 && !/\s/.test(v)) || "Номер в системе клиента — без пробелов, до 64 знаков",
               match:(o,v)=>o.sys.toLowerCase().includes(v.toLowerCase()), hl:"sys" },
-  desc:     { menu:"Описание", label:"Описание", noun:"Описание", ph:"Введите описание заказа", spaceSplit:false,
+  desc:     { short:"Описание", menu:"Описание", label:"Описание", noun:"Описание", ph:"Введите описание заказа", spaceSplit:false,
               norm:v=>v.trim().replace(/\s+/g," "), valid:v=>(v.length>=2 && v.length<=200) || "Описание — от 2 до 200 символов",
               match:(o,v)=>o.desc.toLowerCase().includes(v.toLowerCase()), hl:"desc" },
-  email:    { menu:"Электронная почта", label:"Электронная почта", noun:"Электронная почта", ph:"Введите электронную почту", spaceSplit:true,
+  email:    { short:"Почта", menu:"Электронная почта", label:"Электронная почта", noun:"Электронная почта", ph:"Введите электронную почту", spaceSplit:true,
               norm:v=>v.trim().toLowerCase(), valid:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || "Неверный формат почты, пример: name@mail.ru",
               match:(o,v)=>o.email.toLowerCase()===v, hl:"email", extra:"email", extraLabel:"Почта" },
-  phone:    { menu:"Номер телефона", label:"Номер телефона", noun:"Номер телефона", ph:"+7 (___) ___-__-__", spaceSplit:false,
+  phone:    { short:"Телефон", menu:"Номер телефона", label:"Номер телефона", noun:"Номер телефона", ph:"+7 (___) ___-__-__", spaceSplit:false,
               norm:normPhone, valid:v=>true,
               match:(o,v)=>{ const d = v.replace(/\D/g,""); return !!d && (o.phone === v || o.phone.replace(/\D/g,"").includes(d)); }, hl:"phone", extra:"phone", extraLabel:"Телефон" },
 };
@@ -560,7 +562,7 @@ function renderTop(){
       <div class="field ${S.focus ? "focus" : ""} ${S.text.trim() ? "typing" : ""} ${hint && hint.err ? "has-error" : ""}" id="field">
         <div class="chips" id="chips">
           ${S.chips.map((ch, i) => `<span class="chip ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
-            <span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(ch.value)}"><span class="mask"></span></button></span>`).join("")}
+            <span class="k" data-edit="${ch.id}">${esc(CRIT[ch.field].short)}:</span><span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
           <span class="qwrap ${locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
             placeholder="${esc(!locked ? c.ph : atLimit() ? `Достигнут лимит: ${LIMIT} атрибутов` : "Выберите другой атрибут")}"
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>

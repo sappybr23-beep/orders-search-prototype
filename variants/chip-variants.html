@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg-main:#E7EBF2;--bg:#fff;--input:#F3F4FA;--primary:#353E6C;--secondary:#7D839B;--hint:#B4B8CB;--accent:#5473E8;--accent-soft:#E6EAFC;--divider:#EDEEF2;--font:"Inter",-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg-main);font:400 13px/20px var(--font);color:var(--primary);-webkit-font-smoothing:antialiased;padding:28px 32px 36px;width:1200px}
+.head{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.num{font:600 12px/16px var(--font);color:#fff;background:var(--primary);border-radius:10px;padding:2px 8px}
+.num.rec{background:#269E41}
+h1{font:600 20px/28px var(--font)}
+.cap{color:var(--secondary);font-size:14px;line-height:20px;margin-bottom:18px;max-width:1000px}
+.search{background:var(--bg);border-radius:24px;padding:8px;display:flex;align-items:center;gap:4px;position:relative}
+.target{display:flex;align-items:center;flex:none}
+.lbl{padding:12px 0 12px 16px;color:var(--secondary);white-space:nowrap}
+.crit{display:inline-flex;align-items:center;gap:4px;padding:12px 16px;color:var(--secondary);white-space:nowrap}
+.field{flex:1;min-width:0;background:var(--input);border-radius:16px;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 16px;min-height:56px;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{height:28px;max-width:280px;display:inline-flex;align-items:center;gap:4px;padding:0 8px 0 12px;border-radius:16px;background:var(--primary);color:#fff;font-size:11px;line-height:16px;flex:none;position:relative}
+.chip .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .k{color:rgba(255,255,255,.62);white-space:nowrap}
+.x{width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.x img{width:16px;height:16px}
+.q{white-space:nowrap;flex:1 1 140px;display:flex;align-items:center;height:40px;font-size:15px;color:var(--secondary)}
+.q .typed{color:var(--primary)}
+.caret{display:inline-block;width:1.5px;height:20px;background:var(--primary);margin:0 1px;vertical-align:middle}
+.clear{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:4px;flex:none}
+.clear img{width:24px;height:24px;opacity:.5}
+.ico16{width:16px;height:16px}
+/* v2 two-part */
+.chip2{height:28px;display:inline-flex;align-items:stretch;border-radius:16px;overflow:hidden;font-size:11px;line-height:16px;flex:none;box-shadow:inset 0 0 0 1px #D9DCE8}
+.chip2 .k{display:inline-flex;align-items:center;gap:2px;padding:0 6px 0 12px;background:#fff;color:var(--secondary)}
+.chip2 .k svg{opacity:.7}
+.chip2 .r{display:inline-flex;align-items:center;gap:4px;padding:0 8px 0 10px;background:var(--primary);color:#fff}
+.chip2.hover .k{background:var(--accent-soft);color:var(--primary)}
+.pop{position:absolute;background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(53,62,108,.14);padding:6px;width:260px;z-index:3}
+.pop .o{padding:8px 12px;border-radius:10px;display:flex;justify-content:space-between;font-size:13px}
+.pop .o.sel{background:var(--accent-soft)}
+.pop .o.dis{color:var(--hint)}
+/* v3 prefix */
+.pref{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 12px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #D9DCE8;font-size:13px;color:var(--primary);flex:none;margin-right:6px}
+/* v5 colors */
+.c-order{background:#5473E8}.c-contract{background:#269E41}.c-desc{background:#BB880D}.c-email{background:#9B51E0}
+.legend{display:flex;gap:16px;margin-top:14px;color:var(--secondary);font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:-1px}
+/* v6 tooltip */
+.tip{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);background:#1F2547;color:#fff;font-size:12px;line-height:16px;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.tip:after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#1F2547}
+.note{margin-top:14px;display:flex;gap:24px;font-size:13px;color:var(--secondary)}
+.note b{font-weight:600}
+.pro{color:#269E41}.con{color:#D93A3F}
+.spacer{height:var(--sp,0)}
+</style></head><body>
+<div id="root"></div>
+<script>
+const X = `<span class="x"><img src="../assets/chip-close.svg"></span>`;
+const CHEV = `<img class="ico16" src="../assets/chevron16.svg">`;
+const D = [
+  ["order","Заказ","Номер заказа","10198970"],
+  ["contract","Договор","Номер договора","Д-2023/0412"],
+  ["desc","Описание","Описание","Покупка"],
+  ["email","Почта","Электронная почта","a.lukonina@mail.ru"],
+];
+const ICON = {
+  order:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2.5h6M4 6h8M4 9.5h8M4 13h5"/></svg>',
+  contract:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.75h5.5L12.25 4.5v9.75H4z"/><path d="M6 8h4M6 11h3"/></svg>',
+  desc:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>',
+  email:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5 8 8.5l5.5-4"/></svg>',
+};
+const bar = (chips, {target=true, crit="Номер телефона", q, prefix}={}) => `
+  <div class="search">
+    ${target ? `<div class="target"><span class="lbl">Искать по</span><span class="crit">${crit}${CHEV}</span></div>` : ""}
+    <div class="field"><div class="chips">${chips}${prefix||""}<span class="q">${q || `Введите номер телефона`}</span></div>
+      <span class="clear"><img src="../assets/field-close.svg"></span></div>
+  </div>`;
+const V = {
+  0: { t:"Сейчас", c:"Атрибут виден только в «Искать по» слева. Кажется, что «Номер телефона» относится ко всем чипам, хотя это атрибут для следующего ввода.",
+       b: () => bar(D.map(d => `<span class="chip"><span class="v">${d[3]}</span>${X}</span>`).join("")) },
+  1: { t:"Название атрибута внутри чипа", rec:true,
+       c:"Короткое название серым, значение белым: «Договор: Д-2023/0412». Сразу понятно, без обучения. Чип становится длиннее, длинные значения обрезаются.",
+       b: () => bar(D.map(d => `<span class="chip"><span class="k">${d[1]}:</span><span class="v">${d[3]}</span>${X}</span>`).join("")) },
+  2: { t:"Чип из двух частей",
+       c:"Слева светлый блок с атрибутом, справа значение. Граница читается лучше. По клику на левую часть можно сменить атрибут, не удаляя значение.",
+       b: () => `<div style="position:relative">${bar(D.map((d,i) => `<span class="chip2 ${i===1?"hover":""}"><span class="k">${d[1]}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 6 4 4 4-4"/></svg></span><span class="r"><span class="v">${d[3]}</span>${X}</span></span>`).join(""))}
+         <div class="pop" style="left:338px;top:66px">${["Номер заказа","Номер заказа в системе клиента","Описание","Номер договора","Электронная почта","Номер телефона"].map((o,i)=>`<div class="o ${i===3?"sel":""} ${[0,2,4].includes(i)?"dis":""}">${o}${i===3?'<span style="color:var(--accent)">✓</span>':""}</div>`).join("")}</div></div><div class="spacer" style="--sp:200px"></div>`,
+       note:"Открыто меню смены атрибута у чипа «Договор»" },
+  3: { t:"Атрибут как префикс в поле ввода",
+       c:"«Искать по» слева убрано. Выбор атрибута стоит прямо перед курсором, поэтому он относится к тому, что вводится сейчас. После Enter префикс и значение становятся чипом.",
+       b: () => bar(D.map(d => `<span class="chip"><span class="k">${d[1]}:</span><span class="v">${d[3]}</span>${X}</span>`).join(""),
+         {target:false, prefix:`<span class="pref">Телефон${CHEV}</span>`, q:`<span class="typed">+7 999 248</span><span class="caret"></span>`}) },
+  4: { t:"Иконка атрибута в чипе",
+       c:"Компактно, но шесть иконок нужно запоминать, а «Номер заказа» и «Номер заказа в системе клиента» иконкой не различить. Подходит только как дополнение к тексту.",
+       b: () => bar(D.map(d => `<span class="chip" style="padding-left:9px"><span style="display:inline-flex;opacity:.75">${ICON[d[0]]}</span><span class="v">${d[3]}</span>${X}</span>`).join("")) },
+  5: { t:"Цвет чипа по атрибуту",
+       c:"Цвета тоже нужно запоминать, без легенды не понятно. Для людей с нарушением цветового зрения не работает. Не рекомендую.",
+       b: () => bar(D.map(d => `<span class="chip c-${d[0]}"><span class="v">${d[3]}</span>${X}</span>`).join("")) +
+         `<div class="legend">${D.map(d=>`<span><i class="c-${d[0]}"></i>${d[2]}</span>`).join("")}</div>` },
+  6: { t:"Подсказка при наведении",
+       c:"Уже есть в прототипе. На телефоне её не видно, на десктопе её не ищут — сама по себе проблему не решает.",
+       b: () => `<div class="spacer" style="--sp:34px"></div>` + bar(D.map((d,i) => `<span class="chip"><span class="v">${d[3]}</span>${X}${i===1?`<span class="tip">Номер договора: Д-2023/0412</span>`:""}</span>`).join("")) },
+  7: { t:"Рекомендация: 1 + 3 вместе", rec:true,
+       c:"В каждом чипе видно его атрибут, а выбор атрибута стоит у поля ввода, а не над чипами. Снимает обе путаницы. Ниже — то же на мобильном (375).",
+       b: () => bar(D.map(d => `<span class="chip"><span class="k">${d[1]}:</span><span class="v">${d[3]}</span>${X}</span>`).join(""),
+         {target:false, prefix:`<span class="pref">Телефон${CHEV}</span>`, q:`<span class="typed">+7 999 248</span><span class="caret"></span>`}) +
+         `<div style="width:375px;margin-top:20px;background:#fff;border-radius:24px;padding:8px">
+            <div class="field" style="flex-direction:column;align-items:stretch;padding:10px 12px"><div class="chips">${D.map(d => `<span class="chip"><span class="k">${d[1]}:</span><span class="v" style="max-width:150px">${d[3]}</span>${X}</span>`).join("")}</div>
+            <div style="display:flex;align-items:center;margin-top:8px"><span class="pref">Телефон${CHEV}</span><span class="q" style="font-size:15px"><span class="typed">+7 999 248</span><span class="caret"></span></span></div></div></div>` },
+};
+const v = +new URLSearchParams(location.search).get("v") || 0, d = V[v];
+document.getElementById("root").innerHTML = `<div class="head"><span class="num ${d.rec?"rec":""}">${v===0?"Сейчас":v===7?"Итог":"Вариант "+v}</span><h1>${d.t}</h1></div><p class="cap">${d.c}</p>${d.b()}${d.note?`<div class="note">${d.note}</div>`:""}`;
+</script></body></html>

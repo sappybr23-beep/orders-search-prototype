@@ -149,8 +149,10 @@ kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; b
 .th.editing .colwrap { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; }
 .thead .th.editing { z-index: 4; overflow: visible; }
 .thead .th.editing:first-child { z-index: 5; }
-.th.editing .colghost { font-size: 13px; line-height: 20px; right: auto; overflow: visible; }
-.th.editing .colghost .tip { position: relative; background: var(--bg-container); padding-right: 8px; border-radius: 0 6px 6px 0; }
+/* the Enter hint sits right after the text and never leaves the cell: long values scroll inside the field */
+.th.editing .coltip { flex: none; align-self: center; white-space: pre; font-size: 13px; line-height: 20px; color: var(--hint); }
+.th.editing:not(:focus-within) .coltip { display: none; }
+.th.editing .colmeasure { position: absolute; visibility: hidden; white-space: pre; font: 400 13px/20px var(--font); pointer-events: none; }
 .th.editing input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; padding: 0; font: 400 13px/20px var(--font); color: var(--primary); caret-color: var(--primary); }
 .th.editing.err input { color: var(--error); }
 .th:first-child, .td:first-child { padding-left: 16px; }
@@ -623,7 +625,7 @@ function renderResults(){
       const c = CRIT[crit];
       return `<div class="th editing col-search ${sorted ? "sorted" : ""} ${S.col.err ? "err" : ""}" data-col="${crit}" role="columnheader" aria-sort="${sortKey ? ariaSort(sortKey) : "none"}" ${S.col.err ? `title="${esc(S.col.err)}"` : ""}>
         <span class="colwrap"><input id="colq" type="text" autocomplete="off" spellcheck="false" maxlength="200" enterkeyhint="search" aria-label="Поиск по столбцу «${esc(c.noun)}»${S.col.err ? ". " + esc(S.col.err) : ""}" ${S.col.err ? 'aria-invalid="true"' : ""}
-          inputmode="${crit === "phone" ? "tel" : crit === "order" ? "numeric" : crit === "email" ? "email" : "text"}" value="${esc(S.col.text)}"><span class="ghost colghost" aria-hidden="true" ${colPending() ? "" : "hidden"}><span class="mirror">${esc(S.col.text)}</span><span class="tip">&nbsp;(нажмите Enter)</span></span></span>${sortEl}</div>`;
+          inputmode="${crit === "phone" ? "tel" : crit === "order" ? "numeric" : crit === "email" ? "email" : "text"}" value="${esc(S.col.text)}"><span class="coltip" aria-hidden="true" ${colPending() ? "" : "hidden"}>&nbsp;(нажмите Enter)</span><span class="colmeasure" aria-hidden="true">${esc(S.col.text)}</span></span>${sortEl}</div>`;
     }
     return `<div class="th col-search ${sorted ? "sorted" : ""} ${!n && atLimit() ? "off" : ""}" data-col="${crit}" role="columnheader" tabindex="0" aria-sort="${sortKey ? ariaSort(sortKey) : "none"}" title="${n ? esc(label + ": " + colValue(crit)) : atLimit() ? LIMIT_TEXT : "Нажмите, чтобы искать по столбцу"}">${n ? `<span class="lbl-t val">${esc(colValue(crit))}</span>` : `<span class="lbl-t">${label}</span>`}${sortEl}</div>`;
   };
@@ -653,6 +655,7 @@ function renderResults(){
   const sc = $("#tableCard").querySelector(".table-scroll"); const st = sc ? sc.scrollLeft : 0;
   $("#tableCard").innerHTML = `<div class="table-scroll" role="table">${head}${body}</div>${foot}`;
   const nsc = $("#tableCard").querySelector(".table-scroll"); nsc.scrollLeft = st; nsc.classList.toggle("scrolled-x", st > 0);
+  updateColGhost();
   if (colFocused) { const i = $("#colq"); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(colCaret, colCaret); } catch(e){} } }
 
   /* ----- cards ----- */
@@ -683,9 +686,10 @@ function render(){
   if (active && S.open) { const q = $("#q"); q.focus(); try { q.setSelectionRange(caret, caret); } catch(e){} }
 }
 function updateColGhost(){
-  const i = $("#colq"), g = document.querySelector(".colghost"); if (!i || !g) return;
-  g.hidden = !colPending(); g.querySelector(".mirror").textContent = i.value;
-  g.style.transform = `translateX(${-i.scrollLeft}px)`;
+  const i = $("#colq"), tip = document.querySelector(".coltip"), m = document.querySelector(".colmeasure"); if (!i || !tip || !m) return;
+  const pending = !!colPending(); tip.hidden = !pending; m.textContent = i.value;
+  if (pending) { const room = i.parentElement.clientWidth - tip.offsetWidth; i.style.flex = "none"; i.style.width = Math.max(8, Math.min(m.offsetWidth + 2, room)) + "px"; if (i.selectionStart === i.value.length) i.scrollLeft = i.scrollWidth; }
+  else { i.style.flex = ""; i.style.width = ""; }
 }
 function updateGhost(){
   const q = $("#q"), g = document.querySelector(".ghost"); if (!q || !g) return;
@@ -830,7 +834,7 @@ document.addEventListener("click", e => {
   const pg = t.closest("[data-page]"); if (pg && !pg.disabled) { S.page = +pg.dataset.page; renderResults(); $("#tableCard .table-scroll").scrollTop = 0; return; }
   const so = t.closest("[data-sort]"); if (so) return toggleSort(so.dataset.sort);
   const colTh = t.closest("[data-col]");
-  if (colTh) { if (!colTh.classList.contains("editing")) startCol(colTh.dataset.col); else focusCol(); return; }
+  if (colTh) { if (!colTh.classList.contains("editing")) startCol(colTh.dataset.col); else if (t.id !== "colq") focusCol(); /* a click in the field keeps the caret where it was put */ return; }
   const ord = t.closest("[data-order]"); if (ord) { e.preventDefault(); return toast(`Откроется карточка заказа ${ord.dataset.order}`); }
   if (popFor) closePop();
   if (act) {
@@ -848,11 +852,12 @@ document.addEventListener("click", e => {
   if (S.selectedChip >= 0 && !t.closest("#field")) { S.selectedChip = -1; renderTop(); }
 });
 document.addEventListener("click", e => {
-  if (S.col.crit && !colPending() && !e.target.closest(".th.editing, [data-col]")) exitCol();
+  if (S.col.crit && !e.target.closest(".th.editing, [data-col]")) exitCol(); /* leaving drops an unconfirmed value */
 });
 document.addEventListener("focusout", e => {
   if (e.target.id !== "colq") return;
-  setTimeout(() => { const a = document.activeElement; if (S.col.crit && !colPending() && !(a && a.id === "colq") && !pointerDown) exitCol(); }, 0);
+  const el = e.target;
+  setTimeout(() => { const a = document.activeElement; if (!el.isConnected) return; /* a re-render replaced it, not the user */ if (S.col.crit && !(a && a.id === "colq") && !pointerDown) exitCol(); }, 0);
 });
 let pointerDown = false;
 document.addEventListener("pointerdown", () => pointerDown = true, true);

@@ -94,6 +94,8 @@ input { font: inherit; color: inherit; }
 @keyframes flash { 0%,100% { transform: scale(1); } 30% { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(84,115,232,.35); } }
 .qwrap { position: relative; flex: 1 1 120px; min-width: 120px; display: flex; }
 .qwrap.full { flex-basis: 200px; }
+.qwrap.limit { flex: 0 1 8px; min-width: 8px; }
+.qwrap.limit input { height: 28px; }
 .ghost { position: absolute; inset: 0; display: flex; align-items: center; white-space: pre; overflow: hidden; pointer-events: none; font-size: 15px; line-height: 20px; }
 .ghost .mirror { visibility: hidden; }
 .ghost .tip { color: var(--hint); flex: none; }
@@ -551,6 +553,7 @@ function renderTop(){
   const invalid = S.chips.filter(x => !x.valid);
   let hint = S.hint;
   if (!hint && invalid.length) hint = { err:true, text: invalid.length === 1 ? invalid[0].error + ". Нажмите на значение, чтобы исправить" : `${invalid.length} значения с ошибкой не участвуют в поиске. Нажмите, чтобы исправить, или удалите` };
+  if (!hint && atLimit()) hint = { err:false, text:`Достигнут лимит: ${LIMIT} атрибутов` };
   const locked = blocked(S.crit);
   if (locked) S.text = "";
   top.innerHTML = `<div class="search-wrap">
@@ -563,8 +566,8 @@ function renderTop(){
         <div class="chips" id="chips">
           ${S.chips.map((ch, i) => `<span class="chip ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
             <span class="k" data-edit="${ch.id}">${esc(CRIT[ch.field].short)}:</span><span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
-          <span class="qwrap ${locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
-            placeholder="${esc(!locked ? c.ph : atLimit() ? `Достигнут лимит: ${LIMIT} атрибутов` : "Выберите другой атрибут")}"
+          <span class="qwrap ${atLimit() ? "limit" : locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
+            placeholder="${esc(!locked ? c.ph : atLimit() ? "" : "Выберите другой атрибут")}"
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>
         </div>
         <button class="clear-btn" data-act="clear" aria-label="${S.chips.length || S.text ? "Очистить поиск" : "Закрыть поиск"}" title="${S.chips.length || S.text ? "Очистить" : "Закрыть поиск"}"><span class="mask"></span></button>
@@ -976,6 +979,8 @@ function updateBp(){
 if (/(^|[#&])search\b/.test(location.hash)) { S.open = true; S.onboarded = true; }
 if (/(^|[#&])noonboarding\b/.test(location.hash)) S.onboarded = true;
 render();
+/* deep link: #limit opens the 5-attribute limit scenario */
+if (/(^|[#&])limit\b/.test(location.hash)) scenario("limit");
 })();
 </script>
 

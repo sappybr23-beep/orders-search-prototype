@@ -418,7 +418,7 @@ const CRIT = {
   email:    { short:"Почта", menu:"Электронная почта", label:"Электронная почта", noun:"Электронная почта", ph:"Введите электронную почту", spaceSplit:true,
               norm:v=>v.trim().toLowerCase(), valid:v=>true,
               match:(o,v)=>o.email.toLowerCase().includes(v), hl:"email", extra:"email", extraLabel:"Почта" },
-  phone:    { short:"Телефон", menu:"№ телефона", label:"№ телефона", noun:"№ телефона", ph:"Введите номер телефона", spaceSplit:false,
+  phone:    { short:"Телефон", menu:"Телефон", label:"Телефон", noun:"Телефон", ph:"Введите номер телефона", spaceSplit:false,
               norm:v=>v.trim(), valid:v=>true,
               match:(o,v)=>{ const d = v.replace(/\D/g,"").replace(/^[78](?=\d{10}$)/,""); return !!d && o.phone.replace(/\D/g,"").includes(d); }, /* no mask: 8… and +7… find the same number */ hl:"phone", extra:"phone", extraLabel:"Телефон" },
 };

@@ -406,13 +406,13 @@ const DAY = 86400000;
 
 /* ================= search criteria ================= */
 const CRIT = {
-  order:    { short:"Заказ", menu:"Номер заказа", label:"Номер заказа", noun:"Номер заказа", ph:"Введите номер заказа", spaceSplit:false,
+  order:    { short:"Заказ", menu:"№ заказа", label:"№ заказа", noun:"№ заказа", ph:"Введите номер заказа", spaceSplit:false,
               norm:v=>v.replace(/\s+/g,""), valid:v=>/^\d{1,20}$/.test(v) || "Номер заказа — только цифры, до 20 знаков",
               match:(o,v)=>o.id.includes(v), hl:"id" },
-  contract: { short:"Договор", menu:"Номер договора", label:"Номер договора", noun:"Номер договора", ph:"Введите номер договора", spaceSplit:true,
+  contract: { short:"Договор", menu:"№ договора", label:"№ договора", noun:"№ договора", ph:"Введите номер договора", spaceSplit:true,
               norm:v=>v.trim(), valid:v=>/^[\p{L}\d\-\/._]{1,40}$/u.test(v) || "Номер договора: буквы, цифры и символы - / . _",
               match:(o,v)=>o.contract.toLowerCase().includes(v.toLowerCase()), hl:"contract", extra:"contract", extraLabel:"Договор" },
-  client:   { short:"Заказ клиента", menu:"Номер заказа в системе клиента", label:"Номер заказа в системе клиента", noun:"Номер заказа в системе клиента", ph:"Введите номер заказа в системе клиента", spaceSplit:true,
+  client:   { short:"Заказ клиента", menu:"№ заказа в системе клиента", label:"№ заказа в системе клиента", noun:"№ заказа в системе клиента", ph:"Введите номер заказа в системе клиента", spaceSplit:true,
               norm:v=>v.trim(), valid:v=>(v.length<=64 && !/\s/.test(v)) || "Номер в системе клиента — без пробелов, до 64 знаков",
               match:(o,v)=>o.sys.toLowerCase().includes(v.toLowerCase()), hl:"sys" },
   desc:     { short:"Описание", menu:"Описание", label:"Описание", noun:"Описание", ph:"Введите описание заказа", spaceSplit:false,
@@ -421,7 +421,7 @@ const CRIT = {
   email:    { short:"Почта", menu:"Электронная почта", label:"Электронная почта", noun:"Электронная почта", ph:"Введите электронную почту", spaceSplit:true,
               norm:v=>v.trim().toLowerCase(), valid:v=>true,
               match:(o,v)=>o.email.toLowerCase().includes(v), hl:"email", extra:"email", extraLabel:"Почта" },
-  phone:    { short:"Телефон", menu:"Номер телефона", label:"Номер телефона", noun:"Номер телефона", ph:"Введите номер телефона", spaceSplit:false,
+  phone:    { short:"Телефон", menu:"№ телефона", label:"№ телефона", noun:"№ телефона", ph:"Введите номер телефона", spaceSplit:false,
               norm:v=>v.trim(), valid:v=>true,
               match:(o,v)=>{ const d = v.replace(/\D/g,"").replace(/^[78](?=\d{10}$)/,""); return !!d && o.phone.replace(/\D/g,"").includes(d); }, /* no mask: 8… and +7… find the same number */ hl:"phone", extra:"phone", extraLabel:"Телефон" },
 };
@@ -671,7 +671,7 @@ function renderResults(){
       <div class="card-h"><a class="idlink" href="#" data-order="${o.id}">${hl(o.id,"id")}</a><span class="status ${stClass(o.status)}">${o.status}</span></div>
       <div>
         ${ex ? `<div class="kv"><span class="k">${ex.label}</span><span class="v"><mark>${esc(ex.value)}</mark></span></div>` : ""}
-        ${validChips().some(c => c.field === "client") ? `<div class="kv"><span class="k">Номер в системе</span><span class="v">${hl(o.sys,"sys")}</span></div>` : ""}
+        ${validChips().some(c => c.field === "client") ? `<div class="kv"><span class="k">№ в системе</span><span class="v">${hl(o.sys,"sys")}</span></div>` : ""}
         <div class="kv"><span class="k">Номер сектора</span><span class="v">${o.sector}</span></div>
         <div class="kv"><span class="k">Дата и время</span><span class="v">${o.date} ${o.time}</span></div>
         <div class="kv"><span class="k">Описание заказа</span><span class="v" title="${esc(o.desc)}">${o.desc ? hl(o.desc,"desc") : "—"}</span></div>

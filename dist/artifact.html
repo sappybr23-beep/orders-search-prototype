@@ -109,9 +109,7 @@ input { font: inherit; color: inherit; }
 .chip.flash { animation: flash .6s ease; }
 @keyframes flash { 0%,100% { transform: scale(1); } 30% { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(84,115,232,.35); } }
 .qwrap { position: relative; flex: 1 1 120px; min-width: 120px; display: flex; }
-.qwrap.full { flex-basis: 200px; }
-.qwrap.limit { flex: 0 1 8px; min-width: 8px; }
-.qwrap.limit input { height: 28px; }
+.qwrap.full { flex-basis: 240px; min-width: 240px; }
 .ghost { position: absolute; inset: 0; display: flex; align-items: center; white-space: pre; overflow: hidden; pointer-events: none; font-size: 15px; line-height: 20px; }
 .ghost .mirror { visibility: hidden; }
 .ghost .tip { color: var(--hint); flex: none; }
@@ -412,11 +410,11 @@ const CRIT = {
               norm:v=>v.trim().replace(/\s+/g," "), valid:v=>(v.length>=2 && v.length<=200) || "Описание — от 2 до 200 символов",
               match:(o,v)=>o.desc.toLowerCase().includes(v.toLowerCase()), hl:"desc" },
   email:    { short:"Почта", menu:"Электронная почта", label:"Электронная почта", noun:"Электронная почта", ph:"Введите электронную почту", spaceSplit:true,
-              norm:v=>v.trim().toLowerCase(), valid:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || "Неверный формат почты, пример: name@mail.ru",
-              match:(o,v)=>o.email.toLowerCase()===v, hl:"email", extra:"email", extraLabel:"Почта" },
-  phone:    { short:"Телефон", menu:"Номер телефона", label:"Номер телефона", noun:"Номер телефона", ph:"+7 (___) ___-__-__", spaceSplit:false,
-              norm:normPhone, valid:v=>true,
-              match:(o,v)=>{ const d = v.replace(/\D/g,""); return !!d && (o.phone === v || o.phone.replace(/\D/g,"").includes(d)); }, hl:"phone", extra:"phone", extraLabel:"Телефон" },
+              norm:v=>v.trim().toLowerCase(), valid:v=>true,
+              match:(o,v)=>o.email.toLowerCase().includes(v), hl:"email", extra:"email", extraLabel:"Почта" },
+  phone:    { short:"Телефон", menu:"Номер телефона", label:"Номер телефона", noun:"Номер телефона", ph:"Введите номер телефона", spaceSplit:false,
+              norm:v=>v.trim(), valid:v=>true,
+              match:(o,v)=>{ const d = v.replace(/\D/g,"").replace(/^[78](?=\d{10}$)/,""); return !!d && o.phone.replace(/\D/g,"").includes(d); }, /* no mask: 8… and +7… find the same number */ hl:"phone", extra:"phone", extraLabel:"Телефон" },
 };
 const CRIT_ORDER = ["order","client","desc","contract","email","phone"];
 /* one chip per attribute: an attribute stays taken until its chip is removed */
@@ -426,27 +424,6 @@ const LIMIT = 5;
 const LIMIT_TEXT = `Можно искать не больше чем по ${LIMIT} атрибутам`;
 const atLimit = () => S.chips.length >= LIMIT;
 const blocked = field => taken(field) || atLimit();
-function normPhone(v){
-  let d = v.replace(/\D/g,"");
-  if (d.length === 11 && (d[0] === "8" || d[0] === "7")) d = "7" + d.slice(1);
-  else if (d.length === 10 && d[0] === "9") d = "7" + d;
-  return d ? "+" + d : v.trim();
-}
-function fmtPhoneTyping(v){
-  let d = v.replace(/\D/g,"");
-  if (!d) return v.startsWith("+") ? "+" : "";
-  if (d[0] === "8") d = "7" + d.slice(1);
-  if (d[0] === "9") d = "7" + d;
-  d = d.slice(0, 11);
-  const p = d.slice(1);
-  let out = "+7";
-  if (p.length) out += " (" + p.slice(0,3);
-  if (p.length >= 3) out += ")";
-  if (p.length > 3) out += " " + p.slice(3,6);
-  if (p.length > 6) out += "-" + p.slice(6,8);
-  if (p.length > 8) out += "-" + p.slice(8,10);
-  return out;
-}
 
 /* ================= filters ================= */
 const FILTERS = {
@@ -516,7 +493,7 @@ function removeChip(id){ S.chips = S.chips.filter(c => c.id !== id); S.selectedC
 function editChip(id){
   const ch = S.chips.find(c => c.id === id); if (!ch) return;
   S.chips = S.chips.filter(c => c.id !== id); S.crit = ch.field;
-  S.text = ch.field === "phone" && ch.valid ? fmtPhoneTyping(ch.value) : ch.value; S.hint = null;
+  S.text = ch.value; S.hint = null;
   render(); runSearch(); focusInput(true);
 }
 function splitRaw(text, field = S.crit){
@@ -574,7 +551,6 @@ function renderTop(){
   const invalid = S.chips.filter(x => !x.valid);
   let hint = S.hint;
   if (!hint && invalid.length) hint = { err:true, text: invalid.length === 1 ? invalid[0].error + ". Нажмите на значение, чтобы исправить" : `${invalid.length} значения с ошибкой не участвуют в поиске. Нажмите, чтобы исправить, или удалите` };
-  if (!hint && atLimit()) hint = { err:false, text:`Достигнут лимит: ${LIMIT} атрибутов` };
   const locked = blocked(S.crit);
   if (locked) S.text = "";
   top.innerHTML = `<div class="search-wrap">
@@ -587,8 +563,8 @@ function renderTop(){
         <div class="chips" id="chips">
           ${S.chips.map((ch, i) => `<span class="chip f-${ch.field} ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
             <span class="dot" aria-hidden="true"></span><span class="k" data-edit="${ch.id}">${esc(CRIT[ch.field].short)}:</span><span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
-          <span class="qwrap ${atLimit() ? "limit" : locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
-            placeholder="${esc(!locked ? c.ph : atLimit() ? "" : "Выберите другой атрибут")}"
+          <span class="qwrap ${locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
+            placeholder="${esc(!locked ? c.ph : atLimit() ? `Достигнут лимит: ${LIMIT} атрибутов` : "Выберите другой атрибут")}"
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>
         </div>
         <button class="clear-btn" data-act="clear" aria-label="${S.chips.length || S.text ? "Очистить поиск" : "Закрыть поиск"}" title="${S.chips.length || S.text ? "Очистить" : "Закрыть поиск"}"><span class="mask"></span></button>
@@ -741,8 +717,8 @@ function placePop(anchor, extraClass){
 function openCritPop(btn){
   if (popFor === "crit") { closePop(); return; }
   const p = $("#pop");
-  p.innerHTML = CRIT_ORDER.map(k => `<button class="opt" role="option" data-crit="${k}" ${taken(k) ? `disabled title="Уже в поиске"` : atLimit() ? `disabled title="${LIMIT_TEXT}"` : ""} aria-selected="${k === S.crit}">${esc(CRIT[k].menu)}<svg class="check" viewBox="0 0 18 18" fill="none"><path d="M3.5 9.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("");
-  popFor = "crit"; kbdIdx = CRIT_ORDER.indexOf(S.crit);
+  p.innerHTML = CRIT_ORDER.map(k => `<button class="opt" role="option" data-crit="${k}" ${taken(k) ? `disabled title="Уже в поиске"` : atLimit() ? `disabled title="${LIMIT_TEXT}"` : ""} aria-selected="${k === S.crit && !blocked(k)}">${esc(CRIT[k].menu)}<svg class="check" viewBox="0 0 18 18" fill="none"><path d="M3.5 9.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("");
+  popFor = "crit"; kbdIdx = blocked(S.crit) ? CRIT_ORDER.findIndex(k => !blocked(k)) : CRIT_ORDER.indexOf(S.crit);
   btn.setAttribute("aria-expanded","true"); placePop(btn, "crit-pop"); markKbd();
 }
 function openFilterPop(btn, key){
@@ -796,7 +772,6 @@ function markKbd(){ document.querySelectorAll("#pop .opt").forEach((o,i) => o.cl
 function setCrit(k){
   if (blocked(k)) return;
   S.crit = k; S.hint = null; closePop();
-  if (k === "phone" && S.text && /^[\d\s()+\-]*$/.test(S.text)) S.text = fmtPhoneTyping(S.text);
   render(); focusInput();
 }
 
@@ -923,7 +898,6 @@ document.addEventListener("keydown", e => {
 document.addEventListener("input", e => {
   if (e.target.id === "colq") {
     const i = e.target;
-    if (S.col.crit === "phone" && /^[\d\s()+\-]*$/.test(i.value) && i.selectionStart === i.value.length && !(e.inputType || "").startsWith("delete")) i.value = fmtPhoneTyping(i.value);
     S.col.text = i.value;
     updateColGhost();
     const th = i.closest(".th");
@@ -932,11 +906,6 @@ document.addEventListener("input", e => {
   }
   if (e.target.id !== "q") return;
   const q = e.target; let v = q.value;
-  if (S.crit === "phone" && /^[\d\s()+\-]*$/.test(v)) {
-    const atEnd = q.selectionStart === v.length;
-    const f = fmtPhoneTyping(v);
-    if (f !== v && atEnd && !(e.inputType || "").startsWith("delete")) { q.value = f; v = f; }
-  }
   S.text = v;
   const fld = $("#field"); if (fld) fld.classList.toggle("typing", !!v.trim());
   updateGhost();

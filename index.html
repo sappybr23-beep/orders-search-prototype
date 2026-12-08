@@ -84,6 +84,24 @@ input { font: inherit; color: inherit; }
 .chip .x { width: 16px; height: 16px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
 .chip .x .mask { width: 16px; height: 16px; --m: url(assets/chip-close.svg); }
 .chip .x:hover { background: rgba(255,255,255,.18); }
+/* optional view: chip colour by attribute (white text, contrast >= 4.5:1) */
+/* optional view: a colour dot in the chip + a legend under the search bar */
+.f-order { --dot: #6E8BFF; } .f-client { --dot: #2EC4D0; } .f-desc { --dot: #F2B33D; }
+.f-contract { --dot: #3DD27A; } .f-email { --dot: #B985FF; } .f-phone { --dot: #FF8657; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); flex: none; display: none; }
+.chip-colors .chip .dot { display: block; margin-right: 2px; }
+.chip-colors .chip .k { display: none; }
+.chip.invalid .dot { background: var(--error); }
+.hintrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: -8px; padding: 0 16px; }
+.hintrow .hint { margin-top: 0; padding: 0; }
+.hintrow:not(:has(.hint)) { display: none; }
+.chip-colors .hintrow:has(.legend span) { display: flex; }
+.legend span.new { animation: lgIn .25s ease; }
+@keyframes lgIn { from { opacity: 0; transform: translateX(-4px); } }
+.legend { display: none; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; line-height: 16px; color: var(--secondary); }
+.chip-colors .legend { display: flex; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend .dot { display: block; }
 .chip.invalid { background: var(--error-soft); color: var(--error); box-shadow: inset 0 0 0 1px rgba(217,58,63,.35); }
 .chip.invalid .x:hover { background: rgba(217,58,63,.12); }
 .chip.selected { box-shadow: 0 0 0 2px var(--accent); }
@@ -256,7 +274,7 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
   .ghost .mob { display: inline; }
   .clear-btn { margin-top: 4px; }
   .pop.crit-pop { min-width: 0; }
-  .hint { padding: 0 8px; }
+  .hintrow { padding: 0 8px; }
   .table-card { display: none; }
   .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .card { min-width: 0; }
@@ -334,6 +352,7 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
     <button data-sc="limit">Лимит: 5 атрибутов</button>
     <button data-sc="reset">Сбросить всё</button>
     <div class="cap">Загрузка</div>
+    <button data-sc="colors" id="colorsBtn">Чипы с цветом и легендой: выкл</button>
     <button data-sc="delay" id="delayBtn">Скелетон при поиске: вкл</button>
     <div class="bp" id="bpInfo"></div>
   </div>
@@ -491,6 +510,8 @@ function addValue(raw, field = S.crit){
   S.hint = raws.length > 1 ? { err:false, text:`По атрибуту «${c.menu}» можно искать только одно значение. Добавлено первое` } : null;
   render(); runSearch();
 }
+let lgSeen = [];
+function markNewLegend(){ const now = S.chips.map(c => c.field); document.querySelectorAll(".legend [data-lg]").forEach(el => { if (!lgSeen.includes(el.dataset.lg)) el.classList.add("new"); }); lgSeen = now; }
 function removeChip(id){ S.chips = S.chips.filter(c => c.id !== id); S.selectedChip = -1; S.hint = null; render(); runSearch(); focusInput(); }
 function editChip(id){
   const ch = S.chips.find(c => c.id === id); if (!ch) return;
@@ -538,6 +559,7 @@ function filtersHTML(withGear){
     ${withGear ? `<button class="icon-btn gear" title="Настройка колонок" data-act="cols"><img class="ico" src="assets/settings-btn.svg" alt=""></button>` : ""}</div>`;
 }
 function renderTop(){
+  queueMicrotask(markNewLegend);
   const top = $("#top");
   if (!S.open) {
     top.innerHTML = `<div class="toolbar">
@@ -563,8 +585,8 @@ function renderTop(){
       </div>
       <div class="field ${S.focus ? "focus" : ""} ${S.text.trim() ? "typing" : ""} ${hint && hint.err ? "has-error" : ""}" id="field">
         <div class="chips" id="chips">
-          ${S.chips.map((ch, i) => `<span class="chip ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
-            <span class="k" data-edit="${ch.id}">${esc(CRIT[ch.field].short)}:</span><span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
+          ${S.chips.map((ch, i) => `<span class="chip f-${ch.field} ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
+            <span class="dot" aria-hidden="true"></span><span class="k" data-edit="${ch.id}">${esc(CRIT[ch.field].short)}:</span><span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
           <span class="qwrap ${atLimit() ? "limit" : locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
             placeholder="${esc(!locked ? c.ph : atLimit() ? "" : "Выберите другой атрибут")}"
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>
@@ -572,7 +594,7 @@ function renderTop(){
         <button class="clear-btn" data-act="clear" aria-label="${S.chips.length || S.text ? "Очистить поиск" : "Закрыть поиск"}" title="${S.chips.length || S.text ? "Очистить" : "Закрыть поиск"}"><span class="mask"></span></button>
       </div>
     </div>
-    ${hint ? `<div class="hint ${hint && hint.err ? "err" : ""}"><span>${esc(hint.text)}</span></div>` : ""}
+    <div class="hintrow"><div class="legend" aria-label="Цвета атрибутов">${S.chips.map(ch => `<span class="f-${ch.field}" data-lg="${ch.field}"><span class="dot"></span>${esc(CRIT[ch.field].menu)}</span>`).join("")}</div>${hint ? `<div class="hint ${hint && hint.err ? "err" : ""}"><span>${esc(hint.text)}</span></div>` : ""}</div>
     ${filtersHTML(false)}
   </div>`;
 }
@@ -961,6 +983,7 @@ function resetAll(){
 function chip(field, value){ const c = CRIT[field]; const v = c.norm(value); const ok = c.valid(v); return { id:++uid, field, value:v, valid:ok === true, error:ok === true ? "" : ok }; }
 function scenario(k){
   $("#protoMenu").hidden = true; $("#protoToggle").setAttribute("aria-expanded","false");
+  if (k === "colors") { setChipColors(!document.documentElement.classList.contains("chip-colors")); toast("Чипы с цветом и легендой " + (document.documentElement.classList.contains("chip-colors") ? "включён" : "выключен")); return; }
   if (k === "delay") { S.delay = !S.delay; $("#delayBtn").textContent = "Скелетон при поиске: " + (S.delay ? "вкл" : "выкл"); toast(S.delay ? "Скелетон включён" : "Скелетон выключен"); return; }
   resetAll();
   if (k === "onboarding") { S.onboarded = false; store.set("orders-search-onboarded","0"); }
@@ -981,6 +1004,9 @@ function updateBp(){
 if (/(^|[#&])search\b/.test(location.hash)) { S.open = true; S.onboarded = true; }
 if (/(^|[#&])noonboarding\b/.test(location.hash)) S.onboarded = true;
 render();
+/* chip colour by attribute: off by default, remembered; #colors turns it on */
+function setChipColors(on){ document.documentElement.classList.toggle("chip-colors", on); store.set("orders-search-chip-colors", on ? "1" : "0"); const b = $("#colorsBtn"); if (b) b.textContent = "Чипы с цветом и легендой: " + (on ? "вкл" : "выкл"); }
+setChipColors(/(^|[#&])colors\b/.test(location.hash) || store.get("orders-search-chip-colors") === "1");
 /* deep link: #limit opens the 5-attribute limit scenario */
 if (/(^|[#&])limit\b/.test(location.hash)) scenario("limit");
 })();

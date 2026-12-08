@@ -78,6 +78,12 @@ input { font: inherit; color: inherit; }
 .field.has-error.focus { box-shadow: inset 0 0 0 1.5px var(--error); }
 .chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chip { height: 28px; max-width: 300px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; border-radius: 16px; background: var(--primary); color: #fff; font-size: 11px; line-height: 16px; flex: none; transition: transform .15s; }
+/* two lines: attribute on top, value below */
+.chip { height: auto; min-height: 28px; padding-top: 4px; padding-bottom: 4px; border-radius: 12px; }
+.chip .txt { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
+.chip .k { font-size: 10px; line-height: 12px; }
+.chip .v { line-height: 14px; }
+.chip-colors .chip { border-radius: 16px; }
 .chip .k { flex: none; color: rgba(255,255,255,.62); white-space: nowrap; cursor: pointer; }
 .chip.invalid .k { color: rgba(217,58,63,.7); }
 .chip .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
@@ -562,7 +568,7 @@ function renderTop(){
       <div class="field ${S.focus ? "focus" : ""} ${S.text.trim() ? "typing" : ""} ${hint && hint.err ? "has-error" : ""}" id="field">
         <div class="chips" id="chips">
           ${S.chips.map((ch, i) => `<span class="chip f-${ch.field} ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
-            <span class="dot" aria-hidden="true"></span><span class="k" data-edit="${ch.id}">${esc(CRIT[ch.field].short)}:</span><span class="v" data-edit="${ch.id}">${esc(ch.value)}</span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
+            <span class="dot" aria-hidden="true"></span><span class="txt" data-edit="${ch.id}"><span class="k">${esc(CRIT[ch.field].short)}</span><span class="v">${esc(ch.value)}</span></span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
           <span class="qwrap ${locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
             placeholder="${esc(!locked ? c.ph : atLimit() ? `Достигнут лимит: ${LIMIT} атрибутов` : "Выберите другой атрибут")}"
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>

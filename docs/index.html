@@ -85,7 +85,6 @@ input { font: inherit; color: inherit; }
 .chip .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
 .chip .k { font-size: 11px; line-height: 14px; }
 .chip .v { font-size: 12px; line-height: 16px; }
-.chip-colors .chip { border-radius: 16px; }
 .chip .k { flex: none; color: rgba(255,255,255,.62); white-space: nowrap; cursor: pointer; }
 .chip.invalid .k { color: rgba(217,58,63,.7); }
 .chip .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
@@ -93,23 +92,6 @@ input { font: inherit; color: inherit; }
 .chip .x .mask { width: 16px; height: 16px; --m: url(data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uL00vQ2xvc2UiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMC44NjE1IDQuMTk1NDhDMTEuMTIxOCAzLjkzNTEzIDExLjU0NDUgMy45MzUxMyAxMS44MDQ5IDQuMTk1NDhDMTIuMDY1IDQuNDU1NzkgMTIuMDY1IDQuODc3NTYgMTEuODA0OSA1LjEzNzg2TDguOTQyNTUgOC4wMDAxN0wxMS44MDQ5IDEwLjg2MTVDMTIuMDY1MiAxMS4xMjE4IDEyLjA2NTIgMTEuNTQ0NSAxMS44MDQ5IDExLjgwNDlDMTEuNTQ0NSAxMi4wNjUyIDExLjEyMTggMTIuMDY1MiAxMC44NjE1IDExLjgwNDlMOC4wMDAxNyA4Ljk0MjU1TDUuMTM3ODcgMTEuODA0OUM0Ljg3NzU2IDEyLjA2NSA0LjQ1NTc5IDEyLjA2NSA0LjE5NTQ4IDExLjgwNDlDMy45MzUxMyAxMS41NDQ1IDMuOTM1MTMgMTEuMTIxOCA0LjE5NTQ4IDEwLjg2MTVMNy4wNTY4MSA4LjAwMDE3TDQuMTk1NDggNS4xMzc4NkMzLjkzNTE0IDQuODc3NTEgMy45MzUxNCA0LjQ1NTgzIDQuMTk1NDggNC4xOTU0OEM0LjQ1NTgzIDMuOTM1MTMgNC44Nzc1MiAzLjkzNTEzIDUuMTM3ODcgNC4xOTU0OEw4LjAwMDE3IDcuMDU2ODFMMTAuODYxNSA0LjE5NTQ4WiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8L3N2Zz4K); }
 .chip .x:hover { background: rgba(255,255,255,.18); }
 /* optional view: chip colour by attribute (white text, contrast >= 4.5:1) */
-/* optional view: a colour dot in the chip + a legend under the search bar */
-.f-order { --dot: #6E8BFF; } .f-client { --dot: #2EC4D0; } .f-desc { --dot: #F2B33D; }
-.f-contract { --dot: #3DD27A; } .f-email { --dot: #B985FF; } .f-phone { --dot: #FF8657; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); flex: none; display: none; }
-.chip-colors .chip .dot { display: block; margin-right: 2px; }
-.chip-colors .chip .k { display: none; }
-.chip.invalid .dot { background: var(--error); }
-.hintrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: -8px; padding: 0 16px; }
-.hintrow .hint { margin-top: 0; padding: 0; }
-.hintrow:not(:has(.hint)) { display: none; }
-.chip-colors .hintrow:has(.legend span) { display: flex; }
-.legend span.new { animation: lgIn .25s ease; }
-@keyframes lgIn { from { opacity: 0; transform: translateX(-4px); } }
-.legend { display: none; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; line-height: 16px; color: var(--secondary); }
-.chip-colors .legend { display: flex; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.legend .dot { display: block; }
 .chip.invalid { background: var(--error-soft); color: var(--error); box-shadow: inset 0 0 0 1px rgba(217,58,63,.35); }
 .chip.invalid .x:hover { background: rgba(217,58,63,.12); }
 .chip.selected { box-shadow: 0 0 0 2px var(--accent); }
@@ -280,7 +262,7 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
   .ghost .mob { display: inline; }
   .clear-btn { margin-top: 4px; }
   .pop.crit-pop { min-width: 0; }
-  .hintrow { padding: 0 8px; }
+  .hint { padding: 0 8px; }
   .table-card { display: none; }
   .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .card { min-width: 0; }
@@ -359,7 +341,6 @@ mark { background: rgba(84,115,232,.16); color: inherit; border-radius: 3px; pad
     <button data-sc="limit">Лимит: 5 атрибутов</button>
     <button data-sc="reset">Сбросить всё</button>
     <div class="cap">Загрузка</div>
-    <button data-sc="colors" id="colorsBtn">Чипы с цветом и легендой: выкл</button>
     <button data-sc="delay" id="delayBtn">Скелетон при поиске: вкл</button>
     <div class="bp" id="bpInfo"></div>
   </div>
@@ -496,8 +477,6 @@ function addValue(raw, field = S.crit){
   S.hint = raws.length > 1 ? { err:false, text:`По атрибуту «${c.menu}» можно искать только одно значение. Добавлено первое` } : null;
   render(); runSearch();
 }
-let lgSeen = [];
-function markNewLegend(){ const now = S.chips.map(c => c.field); document.querySelectorAll(".legend [data-lg]").forEach(el => { if (!lgSeen.includes(el.dataset.lg)) el.classList.add("new"); }); lgSeen = now; }
 function removeChip(id){ S.chips = S.chips.filter(c => c.id !== id); S.selectedChip = -1; S.hint = null; render(); runSearch(); focusInput(); }
 function editChip(id){
   const ch = S.chips.find(c => c.id === id); if (!ch) return;
@@ -545,7 +524,6 @@ function filtersHTML(withGear){
     ${withGear ? `<button class="icon-btn gear" title="Настройка колонок" data-act="cols"><img class="ico" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uL00vU2V0dGluZ3MiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMi4yMzA3IDEuMDE3NThDMTIuNzcwMSAxLjA1NjY2IDEzLjI5MjcgMS4yMzEyMiAxMy43NDgzIDEuNTI3MzRDMTQuMjY4MSAxLjg2NTIyIDE0LjY3ODcgMi4zNDY4IDE0LjkzMDkgMi45MTMwOUwxNS41MTg4IDQuMjI2NTZMMTUuNTIwNyA0LjIzMTQ1QzE1LjY0MjEgNC41MDU4OCAxNS44NDc1IDQuNzM0NjUgMTYuMTA2NyA0Ljg4NTc0QzE2LjM2MzkgNS4wMzM3MiAxNi42NjExIDUuMDk4MjggMTYuOTU2MyA1LjA3MDMxTDE2Ljk3MDkgNS4wNjkzNEwxOC4zOTg3IDQuOTE2OTlMMTguNDI4IDQuOTE0MDZDMTkuMDM1OSA0Ljg1NTM2IDE5LjY0OCA0Ljk3MTcyIDIwLjE5MjYgNS4yNDkwMkMyMC43NDYgNS41MzA4NiAyMS4yMDY1IDUuOTY2OTggMjEuNTE2OCA2LjUwNDg4QzIxLjgyNzMgNy4wNDIzNCAyMS45NzUyIDcuNjU4NDkgMjEuOTQyNiA4LjI3ODMyQzIxLjkxIDguODk4NDYgMjEuNjk3NyA5LjQ5NTk3IDIxLjMzMjMgOS45OTgwNUwyMC40ODY2IDExLjE2MDJDMjAuMzA5MiAxMS40MDQyIDIwLjIxNCAxMS42OTg0IDIwLjIxNDEgMTJWMTIuMDA0OUMyMC4yMTI2IDEyLjMwNzMgMjAuMzA2NiAxMi42MDI1IDIwLjQ4MzYgMTIuODQ3N0wyMS4zMjc0IDE0LjAwNzhMMjEuMzQ1IDE0LjAzMTJDMjEuNyAxNC41Mjg0IDIxLjkwNTYgMTUuMTE3MSAyMS45Mzc3IDE1LjcyNzVDMjEuOTcwMyAxNi4zNDc0IDIxLjgyMjUgMTYuOTYzNSAyMS41MTIgMTcuNTAxQzIxLjIwMTYgMTguMDM4NiAyMC43NDE4IDE4LjQ3NTEgMjAuMTg4NyAxOC43NTY4QzE5LjY0NCAxOS4wMzQzIDE5LjAzMTIgMTkuMTUwNSAxOC40MjMxIDE5LjA5MThMMTguMzk0OCAxOS4wODg5TDE4LjM5MzggMTkuMDg3OUwxNi45NjYxIDE4LjkzNjVDMTYuNjY1OCAxOC45MDUxIDE2LjM2MzQgMTguOTY5NCAxNi4xMDE4IDE5LjEyMDFDMTUuODQyNyAxOS4yNzAzIDE1LjYzNjkgMTkuNDk4IDE1LjUxNDkgMTkuNzcxNUwxNC45MzE5IDIxLjA4NEMxNC42Nzk5IDIxLjY1MTMgMTQuMjY4NyAyMi4xMzMzIDEzLjc0ODMgMjIuNDcxN0MxMy4yMjc2IDIyLjgxMDEgMTIuNjE5MyAyMi45OTAzIDExLjk5ODMgMjIuOTkwMkwxMS43NjU5IDIyLjk4MjRDMTEuMjI2NSAyMi45NDMzIDEwLjcwNDggMjIuNzY3NyAxMC4yNDkzIDIyLjQ3MTdDOS43Mjg2MyAyMi4xMzMzIDkuMzE2NzcgMjEuNjUxNSA5LjA2NDY5IDIxLjA4NEw4LjQ4MDcgMTkuNzcwNUw4LjQzMDkgMTkuNjY4OUM4LjMwNTg4IDE5LjQzODUgOC4xMTkyMSAxOS4yNDYxIDcuODkwODYgMTkuMTE0M0M3LjYyOTE2IDE4Ljk2MzQgNy4zMjYwNiAxOC44OTkxIDcuMDI1NjMgMTguOTMwN0w1LjU5NjkyIDE5LjA4M0M0Ljk3OTc1IDE5LjE0NzggNC4zNTY5NCAxOS4wMzI2IDMuODAzOTUgMTguNzUxQzMuMjUwOTcgMTguNDY5MyAyLjc5MTI0IDE4LjAzMzQgMi40ODA3IDE3LjQ5NjFDMi4xNjk5OSAxNi45NTg1IDIuMDIxMzQgMTYuMzQxOCAyLjA1Mzk1IDE1LjcyMTdDMi4wODY1NyAxNS4xMDE1IDIuMjk4ODMgMTQuNTA0IDIuNjY0MyAxNC4wMDJMMy41MSAxMi44Mzk4TDMuNTE4NzkgMTIuODI4MUMzLjY4Nzk0IDEyLjU5MDQgMy43ODA1MyAxMi4zMDY0IDMuNzgzNDQgMTIuMDE0NlYxMS45ODU0QzMuNzgwNDkgMTEuNjg4NyAzLjY4NDU5IDExLjQwMDMgMy41MSAxMS4xNjAyTDIuNjY0MyA5Ljk5ODA1QzIuMjk4ODUgOS40OTU5NyAyLjA4NjU3IDguODk4NDYgMi4wNTM5NSA4LjI3ODMyQzIuMDIxMzQgNy42NTg0NCAyLjE3MDIxIDcuMDQyMzcgMi40ODA3IDYuNTA0ODhDMi43OTEwNCA1Ljk2NzA3IDMuMjUwNjUgNS41MzA4MiAzLjgwMzk1IDUuMjQ5MDJDNC4zNDg1NCA0Ljk3MTY5IDQuOTYwNjggNC44NTUzOSA1LjU2ODU5IDQuOTE0MDZMNS41OTc4OSA0LjkxNjk5TDcuMDMwNTEgNS4wNjkzNEM3LjMzMDI3IDUuMTAwNzggNy42MzI1IDUuMDM2OTEgNy44OTM3OSA0Ljg4NjcyQzguMTUzMzIgNC43MzU2OCA4LjM1ODI1IDQuNTA2MDcgOC40Nzk3MyA0LjIzMTQ1TDkuMDY0NjkgMi45MTYwMkM5LjMxNjc3IDIuMzQ4NTUgOS43Mjg2MyAxLjg2NTc1IDEwLjI0OTMgMS41MjczNEMxMC43Njk4IDEuMTg5MTEgMTEuMzc3NSAxLjAwOTczIDExLjk5ODMgMS4wMDk3N0wxMi4yMzA3IDEuMDE3NThaTTExLjk4NzUgMy4wMDc4MUMxMS43NTcxIDMuMDA5ODcgMTEuNTMxNSAzLjA3NzQ3IDExLjMzODEgMy4yMDMxMkMxMS4xNDQ4IDMuMzI4NzggMTAuOTkxMiAzLjUwNzExIDEwLjg5NTcgMy43MTY4TDEwLjg5MDkgMy43Mjc1NEwxMC4zMDY5IDUuMDQxMDJMMTAuMTg5NyA1LjI3OTNDOS44OTYxOSA1LjgyMzc0IDkuNDYwMjEgNi4yODAxNyA4LjkyNjAyIDYuNTk3NjZMOC44OTY3MiA2LjYxNTIzTDguODkzNzkgNi42MTYyMUM4LjI3NjY2IDYuOTcyMTYgNy41NjQzOCA3LjEyNjg2IDYuODU1NyA3LjA1OTU3TDYuODIxNTIgNy4wNTY2NEg2LjgyMDU1TDUuMzg3OTMgNi45MDQzQzUuMTU0OTQgNi44Nzk2OSA0LjkxODk3IDYuOTIyOTcgNC43MTAyIDcuMDI5M0M0LjUwNDc1IDcuMTMzOTggNC4zMzQgNy4yOTU2IDQuMjE3MDMgNy40OTQxNEw0LjIxMTE3IDcuNTAzOTFMNC4xMzQwMiA3LjY2MTEzQzQuMDY5NDEgNy44MjMwNiA0LjA0MDgxIDcuOTk4MzYgNC4wNTAwNCA4LjE3MzgzQzQuMDYyMjMgOC40MDM5MSA0LjEzOTg2IDguNjI2MSA0LjI3MzY3IDguODEzNDhMNC4yODA1MSA4LjgyMjI3TDUuMTI2MjEgOS45ODQzOEw1LjI3NjYgMTAuMjFDNS42MDU3MSAxMC43NDcyIDUuNzgxNTMgMTEuMzY2NSA1Ljc4MTQ5IDEyVjEyLjAzNDJDNS43NzQ1OCAxMi43MzQ5IDUuNTUyMjMgMTMuNDE2NCA1LjE0NTc0IDEzLjk4NzNMNS4xMjYyMSAxNC4wMTU2TDQuMjgwNTEgMTUuMTc3N0M0LjE0Mjc1IDE1LjM2NyA0LjA2MjQyIDE1LjU5MjQgNC4wNTAwNCAxNS44MjYyQzQuMDM3OTMgMTYuMDU2NCA0LjA5MTgyIDE2LjI4NTggNC4yMDUzMSAxNi40ODYzTDQuMjExMTcgMTYuNDk2MUw0LjIxNjA2IDE2LjUwNTlDNC4zMzMyNyAxNi43MDQ1IDQuNTA1NTQgMTYuODY1IDQuNzExMTcgMTYuOTY5N0M0LjkxOTk5IDE3LjA3NiA1LjE1NDg5IDE3LjEyMDEgNS4zODc5MyAxNy4wOTU3TDYuODE1NjcgMTYuOTQzNEg2LjgxNzYyQzcuNTI2MDcgMTYuODY5MSA4LjIzOTU0IDE3LjAxNzcgOC44NTk2MSAxNy4zNjcyTDguODg5ODggMTcuMzgzOEw4LjkxOTE4IDE3LjQwMTRDOS41MzIyOSAxNy43NjM1IDEwLjAxNzYgMTguMzA3NyAxMC4zMDY5IDE4Ljk1OUwxMC44OTA5IDIwLjI3MjVMMTAuOTcyOSAyMC40MjY4QzExLjA2NTkgMjAuNTc0NSAxMS4xOTA2IDIwLjcwMSAxMS4zMzgxIDIwLjc5NjlDMTEuNTM0NiAyMC45MjQ1IDExLjc2NCAyMC45OTIyIDExLjk5ODMgMjAuOTkyMkwxMi4xNzMxIDIwLjk3OTVDMTIuMzQ1NSAyMC45NTQ0IDEyLjUxMTIgMjAuODkyNSAxMi42NTg0IDIwLjc5NjlDMTIuODU1IDIwLjY2OTEgMTMuMDEwNiAyMC40ODY3IDEzLjEwNTcgMjAuMjcyNUwxMy42ODk3IDE4Ljk1OUwxMy42OTA3IDE4Ljk1OEMxMy45ODQyIDE4LjI5OTkgMTQuNDc4MSAxNy43NTA3IDE1LjEwMTggMTcuMzg5NkgxNS4xMDI4TDE1LjEzMjEgMTcuMzcyMUMxNS43NDI1IDE3LjAyOCAxNi40NDQzIDE2Ljg3OSAxNy4xNDE4IDE2Ljk0NTNMMTcuMTc1IDE2Ljk0OTJIMTcuMTc2TDE4LjYwNDcgMTcuMTAxNkMxOC44Mzc3IDE3LjEyNjIgMTkuMDcyNyAxNy4wODE5IDE5LjI4MTUgMTYuOTc1NkMxOS40OTAzIDE2Ljg2OTIgMTkuNjY0NCAxNi43MDUgMTkuNzgxNSAxNi41MDJMMTkuNzg3MyAxNi40OTIyQzE5LjkwMDggMTYuMjkxNyAxOS45NTQ3IDE2LjA2MjMgMTkuOTQyNiAxNS44MzJDMTkuOTMwMyAxNS41OTgyIDE5Ljg1IDE1LjM3MjkgMTkuNzEyMSAxNS4xODM2TDE4Ljg2NjQgMTQuMDIxNUwxOC43MTQxIDEzLjc5M0MxOC4zODY0IDEzLjI1NDQgMTguMjEyOSAxMi42MzM4IDE4LjIxNTEgMTJWMTEuOTk1MUMxOC4yMTYgMTEuMjcyNyAxOC40NDU1IDEwLjU2ODcgMTguODcwNCA5Ljk4NDM4TDE5LjcxNyA4LjgyMjI3TDE5LjcyMjkgOC44MTM0OEMxOS44NTY3IDguNjI2MSAxOS45MzQzIDguNDAzOSAxOS45NDY1IDguMTczODNDMTkuOTU4NiA3Ljk0MzU4IDE5LjkwNDcgNy43MTQyIDE5Ljc5MTMgNy41MTM2N0wxOS43ODY0IDcuNTAzOTFIMTkuNzg1NEMxOS42NjgzIDcuMzAwOTQgMTkuNDk1MiA3LjEzNTY2IDE5LjI4NjQgNy4wMjkzQzE5LjA3NzcgNi45MjMwMiAxOC44NDI1IDYuODc5NzcgMTguNjA5NiA2LjkwNDNMMTcuMTgwOSA3LjA1NjY0SDE3LjE3OTlDMTYuNDcxMyA3LjEzMTA2IDE1Ljc1NzIgNi45ODI0MiAxNS4xMzcgNi42MzI4MUwxNS4xMDc3IDYuNjE2MjFMMTUuMTA0NyA2LjYxNTIzQzE0LjQ4MTMgNi4yNTMwNSAxMy45ODggNS43MDI4MiAxMy42OTU1IDUuMDQzOTVMMTMuMTA2NyAzLjczMDQ3QzEzLjEwNjMgMy43Mjk1NCAxMy4xMDYxIDMuNzI4NDcgMTMuMTA1NyAzLjcyNzU0QzEzLjAxMDYgMy41MTMzMiAxMi44NTUgMy4zMzA4NyAxMi42NTg0IDMuMjAzMTJDMTIuNDY1MSAzLjA3NzUyIDEyLjIzOTUgMy4wMDk4NiAxMi4wMDkgMy4wMDc4MUgxMS45ODc1Wk0xMS45OTYzIDguMDAyOTNDMTQuMjAzNiA4LjAwMjkzIDE1Ljk5MzQgOS43OTI3MyAxNS45OTM0IDEyQzE1Ljk5MzQgMTQuMjA3MyAxNC4yMDM2IDE1Ljk5NzEgMTEuOTk2MyAxNS45OTcxQzkuNzg5MTggMTUuOTk2OSA4LjAwMDI1IDE0LjIwNzIgOC4wMDAyNCAxMkM4LjAwMDI0IDkuNzkyODEgOS43ODkxNyA4LjAwMzA2IDExLjk5NjMgOC4wMDI5M1pNMTEuOTk2MyAxMC4wMDJDMTAuODkyOCAxMC4wMDIxIDkuOTk4MjggMTAuODk2NCA5Ljk5ODI4IDEyQzkuOTk4MyAxMy4xMDM1IDEwLjg5MjggMTMuOTk3OSAxMS45OTYzIDEzLjk5OEMxMy4xIDEzLjk5OCAxMy45OTUzIDEzLjEwMzYgMTMuOTk1NCAxMkMxMy45OTUzIDEwLjg5NjQgMTMuMSAxMC4wMDIgMTEuOTk2MyAxMC4wMDJaIiBmaWxsPSIjNTQ3M0U4Ii8+CjwvZz4KPC9zdmc+Cg==" alt=""></button>` : ""}</div>`;
 }
 function renderTop(){
-  queueMicrotask(markNewLegend);
   const top = $("#top");
   if (!S.open) {
     top.innerHTML = `<div class="toolbar">
@@ -570,8 +548,8 @@ function renderTop(){
       </div>
       <div class="field ${S.focus ? "focus" : ""} ${S.text.trim() ? "typing" : ""} ${hint && hint.err ? "has-error" : ""}" id="field">
         <div class="chips" id="chips">
-          ${S.chips.map((ch, i) => `<span class="chip f-${ch.field} ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
-            <span class="dot" aria-hidden="true"></span><span class="txt" data-edit="${ch.id}"><span class="k">${esc(CRIT[ch.field].short)}</span><span class="v">${esc(ch.value)}</span></span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
+          ${S.chips.map((ch, i) => `<span class="chip ${ch.valid ? "" : "invalid"} ${i === S.selectedChip ? "selected" : ""}" data-id="${ch.id}" title="${esc(CRIT[ch.field].noun + ": " + ch.value + (ch.valid ? "" : " — " + ch.error))}">
+            <span class="txt" data-edit="${ch.id}"><span class="k">${esc(CRIT[ch.field].short)}</span><span class="v">${esc(ch.value)}</span></span><button class="x" data-rm="${ch.id}" aria-label="Удалить ${esc(CRIT[ch.field].short + ": " + ch.value)}"><span class="mask"></span></button></span>`).join("")}
           <span class="qwrap ${locked ? "full" : ""}"><input id="q" type="text" ${locked ? "readonly" : ""} autocomplete="off" spellcheck="false" maxlength="200" aria-label="${esc(c.noun)}"
             placeholder="${esc(!locked ? c.ph : atLimit() ? `Достигнут лимит: ${LIMIT} атрибутов` : "Выберите другой атрибут")}"
             enterkeyhint="search" inputmode="${S.crit === "phone" ? "tel" : S.crit === "order" ? "numeric" : S.crit === "email" ? "email" : "text"}" value="${esc(S.text)}"><span class="ghost" aria-hidden="true" ${S.text ? "" : "hidden"}><span class="mirror">${esc(S.text)}</span><span class="tip"><span class="desk">&nbsp;(для подтверждения нажмите Enter)</span><span class="mob">&nbsp;(нажмите «Найти»)</span></span></span></span>
@@ -579,7 +557,7 @@ function renderTop(){
         <button class="clear-btn" data-act="clear" aria-label="${S.chips.length || S.text ? "Очистить поиск" : "Закрыть поиск"}" title="${S.chips.length || S.text ? "Очистить" : "Закрыть поиск"}"><span class="mask"></span></button>
       </div>
     </div>
-    <div class="hintrow"><div class="legend" aria-label="Цвета атрибутов">${S.chips.map(ch => `<span class="f-${ch.field}" data-lg="${ch.field}"><span class="dot"></span>${esc(CRIT[ch.field].menu)}</span>`).join("")}</div>${hint ? `<div class="hint ${hint && hint.err ? "err" : ""}"><span>${esc(hint.text)}</span></div>` : ""}</div>
+    ${hint ? `<div class="hint ${hint && hint.err ? "err" : ""}"><span>${esc(hint.text)}</span></div>` : ""}
     ${filtersHTML(false)}
   </div>`;
 }
@@ -961,7 +939,6 @@ function resetAll(){
 function chip(field, value){ const c = CRIT[field]; const v = c.norm(value); const ok = c.valid(v); return { id:++uid, field, value:v, valid:ok === true, error:ok === true ? "" : ok }; }
 function scenario(k){
   $("#protoMenu").hidden = true; $("#protoToggle").setAttribute("aria-expanded","false");
-  if (k === "colors") { setChipColors(!document.documentElement.classList.contains("chip-colors")); toast("Чипы с цветом и легендой " + (document.documentElement.classList.contains("chip-colors") ? "включён" : "выключен")); return; }
   if (k === "delay") { S.delay = !S.delay; $("#delayBtn").textContent = "Скелетон при поиске: " + (S.delay ? "вкл" : "выкл"); toast(S.delay ? "Скелетон включён" : "Скелетон выключен"); return; }
   resetAll();
   if (k === "onboarding") { S.onboarded = false; store.set("orders-search-onboarded","0"); }
@@ -982,9 +959,6 @@ function updateBp(){
 if (/(^|[#&])search\b/.test(location.hash)) { S.open = true; S.onboarded = true; }
 if (/(^|[#&])noonboarding\b/.test(location.hash)) S.onboarded = true;
 render();
-/* chip colour by attribute: off by default, remembered; #colors turns it on */
-function setChipColors(on){ document.documentElement.classList.toggle("chip-colors", on); store.set("orders-search-chip-colors", on ? "1" : "0"); const b = $("#colorsBtn"); if (b) b.textContent = "Чипы с цветом и легендой: " + (on ? "вкл" : "выкл"); }
-setChipColors(/(^|[#&])colors\b/.test(location.hash) || store.get("orders-search-chip-colors") === "1");
 /* deep link: #limit opens the 5-attribute limit scenario */
 if (/(^|[#&])limit\b/.test(location.hash)) scenario("limit");
 })();
